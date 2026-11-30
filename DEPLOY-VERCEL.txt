@@ -1,0 +1,9 @@
+VERCEL — CONFIGURACAO PARA ESTE PACOTE
+Framework Preset: Other
+Root Directory: ./
+Build Command: (vazio)
+Output Directory: .
+Install Command: (vazio)
+
+O arquivo vercel.json já está incluído na raiz.
+Este pacote publica o snapshot compilado v181. Não é um projeto-fonte React/TypeScript completo.
