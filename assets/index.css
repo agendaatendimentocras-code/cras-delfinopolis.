@@ -74,3 +74,74 @@ main>footer{background:#fff!important;border-color:var(--cras-line)!important;co
 @media(max-width:767px){.page-container{padding:18px 14px 24px!important}.page-container h1{font-size:22px!important}.page-container .bg-white.rounded-xl,.page-container .bg-white.rounded-2xl{padding:14px}main>footer{padding:10px 14px!important}}
 @media(min-width:768px) and (max-width:1100px){.page-container{padding:22px 20px 28px!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+
+/* ===== CRAS V183: refinamento de layout aplicado sobre a versão 182 ===== */
+:root{
+ --cras-green:#176b4b;--cras-green-deep:#10563b;--cras-blue:#1769aa;
+ --cras-bg:#f2f5f9;--cras-card:#fff;--cras-line:#dfe7ee;
+ --cras-text:#24364a;--cras-muted:#65778a;
+}
+/* Marca institucional: manter a imagem sem moldura/quadrado adicional */
+aside.fixed>div:first-child img{background:transparent!important;padding:0!important;border-radius:0!important;box-shadow:none!important;object-fit:contain}
+aside.fixed{background:linear-gradient(165deg,#176b4b 0%,#155d43 58%,#104d38 100%)!important}
+aside.fixed nav a{min-height:43px;letter-spacing:.005em}
+aside.fixed nav a[aria-current="page"]{box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)!important}
+/* Cabeçalho e área principal */
+main{min-width:0;background:var(--cras-bg)!important}
+main .page-container{max-width:1760px;padding-top:28px!important}
+.page-container> :first-child{min-width:0}
+.page-container h1{font-size:clamp(23px,2.1vw,29px)!important;letter-spacing:-.04em!important;color:#183b5b!important}
+.page-container h1 + p,.page-container h1 ~ p:first-of-type{color:#6b7d90!important;font-size:13px}
+/* Painéis e cartões com acabamento uniforme */
+.page-container .bg-white{border-color:var(--cras-line)}
+.page-container .rounded-lg.border,.page-container .rounded-xl.border,.page-container .rounded-2xl.border{
+ border-color:var(--cras-line)!important;box-shadow:0 3px 12px rgba(31,55,78,.045);background:#fff
+}
+.page-container .bg-white.rounded-lg,.page-container .bg-white.rounded-xl,.page-container .bg-white.rounded-2xl{
+ box-shadow:0 3px 14px rgba(31,55,78,.055)!important
+}
+.page-container .bg-white.rounded-lg:hover,.page-container .bg-white.rounded-xl:hover,.page-container .bg-white.rounded-2xl:hover{
+ border-color:#d2dee8
+}
+/* Indicadores do painel: números e rótulos mais legíveis */
+.page-container [class*="text-3xl"],.page-container [class*="text-4xl"]{font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+.page-container .text-gray-400{color:#8292a3!important}
+.page-container .text-gray-500{color:#65778a!important}
+.page-container .text-gray-600{color:#4c6074!important}
+.page-container .text-gray-700{color:#354b60!important}
+/* Ações e controles */
+.page-container button,.page-container [role="button"]{border-radius:9px}
+.page-container button:disabled{cursor:not-allowed;filter:saturate(.55)}
+.page-container button:focus-visible,.page-container a:focus-visible,.page-container input:focus-visible,.page-container select:focus-visible,.page-container textarea:focus-visible{outline:3px solid rgba(23,105,170,.28)!important;outline-offset:2px}
+.page-container button[class*="bg-primary"],.page-container button[class*="bg-success"]{font-weight:700}
+.page-container button[class*="border-gray"]{border-color:#d6e0e9}
+/* Formulários: alinhamento, leitura e consistência */
+.page-container label{color:#43596e;font-size:12px;font-weight:650;letter-spacing:.005em}
+.page-container input:not([type=checkbox]):not([type=radio]),.page-container select,.page-container textarea{font-size:13px;min-height:41px}
+.page-container textarea{min-height:88px;line-height:1.55}
+.page-container input[type=checkbox],.page-container input[type=radio]{accent-color:var(--cras-green)}
+/* Tabelas: leitura horizontal sem esmagar colunas */
+.page-container table{min-width:620px}
+.page-container thead th{white-space:nowrap}
+.page-container tbody tr:last-child td{border-bottom:0}
+.page-container td button{white-space:nowrap}
+.page-container [class*="overflow-x-auto"]{max-width:100%;border-radius:12px;scrollbar-width:thin}
+/* Abas, filtros e paginação */
+.page-container [role="tablist"]{gap:5px;border-bottom:1px solid var(--cras-line)}
+.page-container [role="tab"]{border-radius:9px 9px 0 0;font-weight:650}
+.page-container [role="tab"][aria-selected="true"]{color:var(--cras-green)!important;border-bottom:2px solid var(--cras-green)!important}
+/* Diálogos e painéis flutuantes */
+body [role="dialog"]{border:1px solid #dfe7ee!important;border-radius:18px!important;box-shadow:0 22px 70px rgba(20,38,56,.22)!important}
+body [role="dialog"] h2,body [role="dialog"] h3{color:#1d3e5b;font-weight:750}
+/* Estados vazios e mensagens */
+.page-container [class*="text-center"] .text-gray-400{color:#8a9aaa!important}
+/* Melhor adaptação para telas menores */
+@media(max-width:767px){
+ main .page-container{padding:17px 13px 24px!important}
+ .page-container table{min-width:560px}
+ .page-container .grid{min-width:0}
+ .page-container h1{font-size:22px!important}
+ .page-container .flex-wrap{row-gap:9px}
+}
+@media(min-width:768px) and (max-width:1200px){main .page-container{padding-left:20px!important;padding-right:20px!important}}
