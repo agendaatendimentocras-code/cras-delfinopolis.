@@ -471,3 +471,82 @@ hr{border-color:#e7eee9!important;opacity:1}
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+
+
+/* =========================================================
+   CRAS DELFINÓPOLIS — LEGIBILIDADE E CONSISTÊNCIA v180
+   Reforço visual global; sem alterações em lógica ou eventos.
+   ========================================================= */
+:root{
+  --cras-ink:#172b35;
+  --cras-muted:#52656d;
+  --cras-line:#d9e5df;
+  --cras-canvas:#f2f6f4;
+}
+html,body,#root{color:#172b35}
+body{font-size:15px;line-height:1.5}
+
+/* Contraste real dos títulos de grupos no menu lateral */
+aside.fixed [class*="uppercase"]{
+  color:#a8edc9!important;
+  opacity:1!important;
+  text-shadow:none!important;
+  font-weight:750!important;
+  letter-spacing:.055em!important;
+}
+aside.fixed [class*="text-gray-400"],
+aside.fixed [class*="text-gray-500"],
+aside.fixed [class*="text-slate-400"],
+aside.fixed [class*="text-slate-500"]{
+  color:#d5e9df!important;
+  opacity:1!important;
+}
+aside.fixed button:not([class*="bg-primary"]):not([aria-current="page"]){
+  color:#263b45!important;
+}
+aside.fixed button:not([class*="bg-primary"]):not([aria-current="page"]) [class*="text-gray-"],
+aside.fixed button:not([class*="bg-primary"]):not([aria-current="page"]) [class*="text-slate-"]{
+  color:#344b55!important;
+}
+aside.fixed button[class*="bg-primary"],
+aside.fixed button[aria-current="page"]{color:#fff!important}
+aside.fixed button[class*="bg-primary"] [class*="text-"],
+aside.fixed button[aria-current="page"] [class*="text-"]{color:inherit!important}
+
+/* Texto secundário: datas, horários, descrições e instruções */
+main [class*="text-gray-400"],main [class*="text-gray-500"],
+main [class*="text-slate-400"],main [class*="text-slate-500"],
+.page-container [class*="text-gray-400"],.page-container [class*="text-gray-500"],
+.page-container [class*="text-slate-400"],.page-container [class*="text-slate-500"]{
+  color:#586b73!important;
+  opacity:1!important;
+}
+main .text-xs,.page-container .text-xs{font-size:12px!important;line-height:1.5!important}
+main .text-sm,.page-container .text-sm{font-size:14px!important;line-height:1.5!important}
+main label,.page-container label{color:#334a53;font-weight:600}
+main h1,.page-container h1{font-size:clamp(24px,2vw,30px)!important;line-height:1.2!important}
+main h2,.page-container h2{font-size:clamp(19px,1.5vw,23px)!important;line-height:1.3!important}
+
+/* Campos e dicas de preenchimento */
+input,select,textarea{font-size:14px!important;color:#203640!important}
+input::placeholder,textarea::placeholder{color:#71838a!important;opacity:1!important}
+select option{color:#203640}
+
+/* Registros e cartões: nomes e detalhes com hierarquia clara */
+main table,main [role="table"]{color:#263b45}
+main th,.page-container th{color:#29483f!important;font-size:12px!important}
+main td,.page-container td{color:#344952}
+main .rounded-xl p,main .rounded-2xl p{color:#536770}
+main [class*="text-emerald-"],main [class*="text-green-"]{font-weight:650}
+
+/* Ícones de ação com área de clique e contraste adequados */
+main button[aria-label],main button[title]{min-width:34px;min-height:34px}
+main button svg,.page-container button svg{flex-shrink:0}
+
+/* Menu e conteúdo adaptáveis */
+@media(max-width:767px){
+  body{font-size:14px}
+  aside.fixed [class*="uppercase"]{font-size:11px!important}
+  main .text-xs,.page-container .text-xs{font-size:11.5px!important}
+  main .text-sm,.page-container .text-sm{font-size:13px!important}
+}
