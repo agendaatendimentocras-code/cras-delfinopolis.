@@ -550,3 +550,73 @@ main button svg,.page-container button svg{flex-shrink:0}
   main .text-xs,.page-container .text-xs{font-size:11.5px!important}
   main .text-sm,.page-container .text-sm{font-size:13px!important}
 }
+
+
+/* =========================================================
+   CRAS DELFINÓPOLIS — PADRÃO VISUAL APROVADO v181
+   Refinamento transversal inspirado nas telas aprovadas.
+   Somente CSS: estrutura, rotas, eventos e dados preservados.
+   ========================================================= */
+:root{
+  --cras-blue:#0878d8;--cras-blue-dark:#075da8;
+  --cras-green:#075344;--cras-green-light:#0b7658;
+  --cras-panel:#fff;--cras-panel-border:#dce7e3;
+  --cras-text:#172b3a;--cras-text-soft:#526773;
+}
+body{background:#f1f5f7!important;color:var(--cras-text)!important}
+main{color:var(--cras-text)!important}
+main h1,.page-container h1{color:#123d35!important;font-weight:800!important;letter-spacing:-.035em!important}
+main h2,.page-container h2{color:#173f39!important;font-weight:760!important}
+main h3,.page-container h3{color:#203f4b!important;font-weight:720!important}
+aside.fixed{background:linear-gradient(180deg,#064b40 0%,#075344 58%,#063f38 100%)!important}
+aside.fixed [class*="uppercase"]{color:#a9e9c8!important;opacity:1!important;font-size:11px!important;font-weight:800!important;letter-spacing:.075em!important}
+aside.fixed button{min-height:42px;border-radius:11px!important;margin-top:2px}
+aside.fixed button:not([class*="bg-primary"]):not([aria-current="page"]){color:#f0faf6!important}
+aside.fixed button:not([class*="bg-primary"]):not([aria-current="page"]) [class*="text-gray-"],
+aside.fixed button:not([class*="bg-primary"]):not([aria-current="page"]) [class*="text-slate-"]{color:#e1f0e9!important}
+aside.fixed button:hover{background:rgba(255,255,255,.13)!important;color:#fff!important}
+aside.fixed button[class*="bg-primary"],aside.fixed button[aria-current="page"]{
+ background:linear-gradient(100deg,#0c9b69,#087b5a)!important;color:#fff!important;
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 4px 12px rgba(0,0,0,.12)!important}
+aside.fixed button[class*="bg-primary"] [class*="text-"],aside.fixed button[aria-current="page"] [class*="text-"]{color:#fff!important}
+aside.fixed .cras-perfil-card{background:rgba(255,255,255,.105)!important;border:1px solid rgba(255,255,255,.19)!important}
+.card,.page-container .bg-white,main .bg-white:not(button):not(input):not(select):not(textarea){
+ background:#fff!important;border:1px solid var(--cras-panel-border)!important;border-radius:17px!important;
+ box-shadow:0 3px 12px rgba(20,49,61,.055)!important}
+.card:hover,main .bg-white:hover{border-color:#cbded7!important}
+.page-container{padding:clamp(16px,2.1vw,30px)!important}
+main .text-gray-400,main .text-gray-500,main .text-slate-400,main .text-slate-500,
+.page-container .text-gray-400,.page-container .text-gray-500,
+.page-container .text-slate-400,.page-container .text-slate-500{color:#536873!important;opacity:1!important}
+main .text-xs,.page-container .text-xs{font-size:12px!important;line-height:1.5!important}
+main .text-sm,.page-container .text-sm{font-size:14px!important;line-height:1.5!important}
+main p,main label,.page-container p,.page-container label{color:#344c57}
+main label,.page-container label{font-weight:650!important}
+main button[class*="bg-primary"],main button[class*="bg-blue-"],
+.page-container button[class*="bg-primary"],.page-container button[class*="bg-blue-"]{
+ background-color:#096db5!important;color:#fff!important;border-color:#096db5!important;
+ box-shadow:0 3px 9px rgba(9,109,181,.16)!important}
+main button[class*="bg-primary"]:hover,main button[class*="bg-blue-"]:hover,
+.page-container button[class*="bg-primary"]:hover,.page-container button[class*="bg-blue-"]:hover{background-color:#075b98!important;filter:none!important}
+main button[aria-label],main button[title],.page-container button[aria-label],.page-container button[title]{min-width:36px;min-height:36px}
+main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),main select,main textarea,
+.page-container input:not([type="checkbox"]):not([type="radio"]),.page-container select,.page-container textarea{
+ color:#203744!important;background:#fff!important;border-color:#d2e0e5!important}
+main input::placeholder,main textarea::placeholder,.page-container input::placeholder,.page-container textarea::placeholder{color:#71848d!important;opacity:1!important}
+main input:focus,main select:focus,main textarea:focus,.page-container input:focus,.page-container select:focus,.page-container textarea:focus{
+ border-color:#278ac5!important;box-shadow:0 0 0 3px rgba(39,138,197,.14)!important}
+main table,.page-container table{color:#243c48!important}
+main thead th,.page-container thead th{background:#eaf2f6!important;color:#294653!important;font-size:11px!important;font-weight:800!important;letter-spacing:.035em!important}
+main tbody tr:hover,.page-container tbody tr:hover{background:#f4f9fb!important}
+main td,.page-container td{color:#344c57!important}
+main th,main td,.page-container th,.page-container td{border-color:#e2eaee!important}
+main .overflow-x-auto,.page-container .overflow-x-auto{max-width:100%;overscroll-behavior-x:contain}
+main [class*="text-emerald-"],main [class*="text-green-"],.page-container [class*="text-emerald-"],.page-container [class*="text-green-"]{font-weight:700}
+@media(max-width:767px){
+ .page-container{padding:12px!important}.card,.page-container .bg-white{border-radius:13px!important}
+ main h1,.page-container h1{font-size:23px!important}
+ main .text-xs,.page-container .text-xs{font-size:11.5px!important}
+ main table,.page-container table{font-size:12px!important}
+ main th,main td,.page-container th,.page-container td{padding:9px 8px!important}
+}
+@media(prefers-reduced-motion:reduce){.card,main button,aside.fixed button{transition:none!important}}
