@@ -312,3 +312,162 @@ aside.fixed > div:first-child p {
   .cras-perfil-acoes { gap: 3px !important; }
   .cras-acao-botao { width: 25px !important; min-width: 25px !important; height: 28px !important; }
 }
+
+/* =========================================================
+   CRAS DELFINÓPOLIS — REFORMULAÇÃO VISUAL v179
+   Camada exclusivamente visual: não altera componentes,
+   rotas, eventos, dados, integrações ou regras de negócio.
+   ========================================================= */
+:root{
+  --cras-ink:#172b35;
+  --cras-muted:#647780;
+  --cras-primary:#145b4b;
+  --cras-primary-2:#1d7961;
+  --cras-accent:#238b70;
+  --cras-soft:#eaf4ef;
+  --cras-line:#e2ebe6;
+  --cras-canvas:#f3f7f5;
+  --cras-card:#ffffff;
+  --cras-shadow:0 8px 24px rgba(23,55,43,.055);
+  --cras-shadow-hover:0 14px 30px rgba(23,55,43,.10);
+}
+html{scroll-behavior:smooth}
+body{background:var(--cras-canvas)!important;color:var(--cras-ink)!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;letter-spacing:-.01em}
+#root{min-height:100vh}
+::selection{background:#cce9dc;color:#124b3c}
+*:focus-visible{outline:3px solid rgba(35,139,112,.35);outline-offset:2px}
+
+/* Navegação lateral: identidade institucional, sem mexer na estrutura */
+aside.fixed{
+  background:linear-gradient(180deg,#123f3b 0%,#155447 52%,#123e3a 100%)!important;
+  color:#f3fbf7!important;
+  border-right:1px solid rgba(255,255,255,.09)!important;
+  box-shadow:8px 0 28px rgba(15,45,39,.10)!important;
+}
+aside.fixed [class*="text-gray-"],
+aside.fixed [class*="text-slate-"]{color:rgba(239,250,245,.78)!important}
+aside.fixed button{transition:background .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease!important}
+aside.fixed button:hover{background:rgba(255,255,255,.105)!important;color:#fff!important}
+aside.fixed button:active{transform:translateY(1px)}
+aside.fixed button[class*="bg-primary"],
+aside.fixed button[aria-current="page"]{
+  background:linear-gradient(100deg,rgba(111,207,165,.23),rgba(255,255,255,.10))!important;
+  color:#fff!important;
+  box-shadow:inset 3px 0 #8de0b6,0 4px 12px rgba(0,0,0,.08)!important;
+}
+aside.fixed .cras-perfil-card{
+  background:rgba(255,255,255,.10)!important;
+  border:1px solid rgba(255,255,255,.15)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.08)!important;
+  backdrop-filter:blur(10px);
+}
+aside.fixed .cras-perfil-nome{color:#fff!important}
+aside.fixed .cras-perfil-dica{color:#bcebd2!important}
+aside.fixed .cras-acao-botao{background:rgba(255,255,255,.13)!important;color:#f3fbf7!important;border:1px solid rgba(255,255,255,.13)!important;box-shadow:none!important}
+aside.fixed .cras-acao-botao:hover{background:rgba(255,255,255,.23)!important}
+
+/* Área de trabalho e hierarquia visual */
+main,.page-container{background:transparent}
+.page-container{padding:clamp(16px,2.2vw,30px)!important}
+main h1,.page-container h1{color:#173b34;letter-spacing:-.035em;font-weight:800}
+main h2,.page-container h2{color:#20463d;letter-spacing:-.025em;font-weight:750}
+main h3,.page-container h3{color:#285247;font-weight:700}
+main p,.page-container p{line-height:1.55}
+main [class*="text-gray-500"],.page-container [class*="text-gray-500"]{color:#71827d!important}
+
+/* Cards, painéis e blocos */
+.card,.page-container .bg-white,
+main .bg-white:not(button):not(input):not(select):not(textarea){
+  border:1px solid var(--cras-line)!important;
+  border-radius:16px!important;
+  box-shadow:var(--cras-shadow)!important;
+}
+.card{padding:clamp(16px,2vw,24px)!important}
+.rounded-xl{border-radius:15px!important}
+.rounded-2xl{border-radius:19px!important}
+.shadow,.shadow-sm{box-shadow:var(--cras-shadow)!important}
+.shadow-md,.shadow-lg{box-shadow:var(--cras-shadow-hover)!important}
+.border-gray-100,.border-gray-200,.border-gray-300{border-color:var(--cras-line)!important}
+.divide-gray-100 > :not([hidden]) ~ :not([hidden]),
+.divide-gray-200 > :not([hidden]) ~ :not([hidden]){border-color:var(--cras-line)!important}
+
+/* Botões: mais consistentes, claros e com resposta ao toque */
+button,[role="button"]{transition:background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease}
+button:not(:disabled):active,[role="button"]:not([aria-disabled="true"]):active{transform:translateY(1px)}
+button[class*="bg-primary"],button[class*="bg-blue-"],button[class*="bg-emerald-"],
+button[class*="bg-green-"]:not(aside button){
+  box-shadow:0 3px 9px rgba(20,91,75,.13);
+}
+button[class*="bg-primary"]:hover,button[class*="bg-blue-"]:hover,
+button[class*="bg-emerald-"]:hover,button[class*="bg-green-"]:not(aside button):hover{
+  filter:brightness(.96);box-shadow:0 6px 14px rgba(20,91,75,.17)
+}
+button:disabled{filter:saturate(.55);opacity:.58}
+button.rounded-lg,button.rounded-xl{border-radius:10px}
+
+/* Campos: leitura confortável e foco acessível */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,textarea,.form-input,.form-select{
+  border:1px solid #d8e4de!important;
+  border-radius:10px!important;
+  background-color:#fff!important;
+  color:#203b34!important;
+  min-height:40px;
+  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease!important;
+}
+textarea{min-height:88px}
+input::placeholder,textarea::placeholder{color:#98a8a1!important}
+input:focus,select:focus,textarea:focus,.form-input:focus,.form-select:focus{
+  border-color:#4aab88!important;
+  box-shadow:0 0 0 3px rgba(53,157,117,.13)!important;
+  outline:none!important;
+}
+input[type="checkbox"],input[type="radio"]{accent-color:#18795d}
+
+/* Tabelas e listas de registros */
+table{border-collapse:separate!important;border-spacing:0!important;width:100%}
+thead th{background:#f1f7f3!important;color:#31594c!important;font-size:11px!important;font-weight:750!important;letter-spacing:.045em;text-transform:uppercase}
+th,td{border-color:#e7eee9!important}
+tbody tr{transition:background .14s ease}
+tbody tr:hover{background:#f6faf7!important}
+td,th{padding-top:11px;padding-bottom:11px}
+.table{border-radius:14px;overflow:hidden}
+
+/* Janelas, diálogos e menus flutuantes */
+[role="dialog"],[role="alertdialog"]{
+  border:1px solid rgba(215,229,220,.95)!important;
+  border-radius:18px!important;
+  box-shadow:0 24px 70px rgba(17,45,36,.22)!important;
+}
+.fixed.inset-0 [class*="bg-black"],
+.fixed.inset-0 [class*="bg-gray-900"]{backdrop-filter:blur(3px)}
+[class*="z-50"] .bg-white{border:1px solid var(--cras-line)!important;border-radius:16px!important}
+hr{border-color:#e7eee9!important;opacity:1}
+
+/* Etiquetas de estado mais suaves */
+.badge{font-weight:700;letter-spacing:.01em;padding:.25rem .65rem;border-radius:999px}
+[class*="bg-green-50"]{color:#176447}
+[class*="bg-red-50"]{color:#a63f3f}
+[class*="bg-yellow-50"]{color:#8a641c}
+
+/* Rolagem discreta */
+*{scrollbar-width:thin;scrollbar-color:#c4d7cc transparent}
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-thumb{background:#c4d7cc;border-radius:20px;border:2px solid transparent;background-clip:padding-box}
+*::-webkit-scrollbar-thumb:hover{background:#9ebcac;background-clip:padding-box}
+
+/* Movimento sutil, respeitando acessibilidade */
+@media (prefers-reduced-motion:no-preference){
+  .card,.page-container .bg-white{transition:box-shadow .2s ease,border-color .2s ease}
+  .card:hover{border-color:#d4e5da!important}
+}
+@media(max-width:767px){
+  .page-container{padding:13px!important}
+  .card{padding:15px!important;border-radius:14px!important}
+  table{font-size:12px}
+  th,td{padding:9px 8px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
