@@ -1,0 +1,2173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/cras-favicon-v150.png">
+    <link rel="shortcut icon" type="image/png" href="/cras-favicon-v150.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0d84f3" />
+    <meta name="description" content="Sistema de Agendamento - CRAS Delfinópolis" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" sizes="192x192" href="/cras-icon-192-v150.png">
+    <title>CRAS Delfinópolis</title>
+    <style>
+html,body{margin:0}#app-splash{position:fixed;inset:0;z-index:99999;background:#f7f7f7;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;color:#13446a;padding:20px;box-sizing:border-box}
+#app-splash .cras-boot-card{will-change:opacity;width:min(680px,100%);text-align:center;box-sizing:border-box;background:transparent;border-radius:0;border:0;box-shadow:none;overflow:visible}
+#app-splash video{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;background:transparent;mask-image:linear-gradient(to right,transparent,#000 20px,#000 calc(100% - 20px),transparent),linear-gradient(to bottom,transparent,#000 12px,#000 calc(100% - 12px),transparent);mask-composite:intersect}
+#app-splash .boot-state{padding:0 32px 24px}#app-splash p{font-size:14px;line-height:1.5;margin:14px 0}.boot-caption{display:block;font-size:11px;color:#748495;margin-top:12px}
+.splash-track{height:6px;background:#e3edf3;border-radius:8px;overflow:hidden}.splash-fill{height:100%;width:0;background:#178339;transition:width .12s}
+#splash-pct{font-size:12px;color:#5b7381;display:block;margin-top:6px}#splash-error-msg{color:#a52727}#splash-retry{background:#13446a;color:white;border:0;border-radius:8px;padding:10px 16px;cursor:pointer}
+#root{opacity:1}#root:not(.app-ready){visibility:hidden}
+@keyframes cras-root-in{from{opacity:0}to{opacity:1}}#root.app-ready{animation:cras-root-in .42s ease both}
+@media(prefers-reduced-motion:reduce){#root.app-ready{animation:none}}
+@media(max-height:620px){#app-splash .cras-boot-card{will-change:opacity;width:min(510px,100%)}#app-splash video{max-height:60vh}#app-splash .boot-state{padding-bottom:12px}}
+@media(prefers-reduced-motion:reduce){.splash-fill{transition:none}}
+</style>
+    <script type="module" crossorigin src="/assets/index.js?v=v181"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor.js">
+    <link rel="modulepreload" crossorigin href="/assets/supabase.js">
+    <link rel="stylesheet" crossorigin href="/assets/index.css?v=v181">
+  <link rel="stylesheet" href="/sistema/redesign.css"></head>
+  <body>
+    <!-- Abertura única v178: animação oficial adaptada, sem espera mínima. -->
+    <div id="app-splash" role="status" aria-live="polite">
+      <div class="cras-boot-card">
+        <video id="cras-boot-video" autoplay muted playsinline preload="metadata" poster="/abertura-cras-v178.png" aria-label="Abertura oficial do CRAS Delfinópolis"><source src="/abertura-cras-v178.webm" type="video/webm"><source src="/abertura-cras-v178.mp4" type="video/mp4"></video>
+        <div class="boot-state"><p id="splash-status">Iniciando o sistema…</p>
+          <div class="splash-track"><div class="splash-fill" id="splash-fill"></div></div><span id="splash-pct">0%</span>
+          <div id="splash-error" hidden><p id="splash-error-msg"></p><button id="splash-retry" type="button">Tentar novamente</button></div>
+          <small class="boot-caption">Acesso liberado assim que o sistema estiver pronto.</small>
+        </div>
+      </div>
+    </div>
+    <div id="root"></div>
+    <script src="/assets/boot-v178.js"></script>
+
+    <!-- ===== CALENDÁRIO DO CRAS (melhoria v148) =====
+         Não troca nada do sistema: só melhora os campos de data que já existem.
+         - Botão com calendário ao lado do campo
+         - Seleção direta de Mês e Ano (menus próprios)
+         - Setas ‹ › para mês anterior / próximo
+         - Destaque do dia de hoje (contorno verde) e do dia selecionado (verde cheio)
+         - Menu posicionado SEMPRE na tela (não corta dentro de janelas/modais)
+         - Respeita as datas mínimas/máximas de cada campo
+    -->
+    <style>
+      /* ---- barra de abas de Configurações: rola SÓ a barra ---- */
+      .cras-tabs-bar {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scroll-behavior: smooth;
+        max-width: 100%;
+      }
+      .cras-tabs-bar > button { flex: 0 0 auto; white-space: nowrap; }
+      .cras-tabs-bar::-webkit-scrollbar { height: 6px; }
+      .cras-tabs-bar::-webkit-scrollbar-thumb { background: rgba(0,0,0,.18); border-radius: 999px; }
+      .cras-tabs-bar::-webkit-scrollbar-track { background: transparent; }
+
+      /* ---- campo de data ---- */
+      .cras-dp-wrap { position: relative; display: flex; align-items: stretch; gap: 6px; width: 100%; }
+      .cras-dp-wrap > input[type="date"] { flex: 1 1 auto; min-width: 0; }
+      /* esconde o ícone nativo (para não duplicar com o nosso) */
+      .cras-dp-wrap > input[type="date"]::-webkit-calendar-picker-indicator {
+        opacity: 0;
+        width: 0;
+        margin: 0;
+        padding: 0;
+      }
+      .cras-dp-btn {
+        flex: 0 0 auto;
+        min-height: 0 !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        min-width: 38px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        background: #fff;
+        color: #16a34a;
+        cursor: pointer;
+        transition: background .15s, border-color .15s, box-shadow .15s;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .cras-dp-btn:hover { background: #f0fdf4; border-color: #16a34a; }
+      .cras-dp-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(22,163,74,.25); }
+      .cras-dp-btn svg { width: 18px; height: 18px; display: block; }
+      .cras-dp-wrap.is-open .cras-dp-btn { background: #f0fdf4; border-color: #16a34a; }
+
+      /* ---- painel do calendário ---- */
+      .cras-dp-pop {
+        position: fixed !important;
+        z-index: 2147483000;
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        box-shadow: 0 18px 40px -8px rgba(15,23,42,.28), 0 6px 14px -6px rgba(15,23,42,.18);
+        padding: 10px 10px 8px;
+        width: 300px;
+        max-width: calc(100vw - 16px);
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        box-sizing: border-box;
+        font-family: inherit;
+        color: #1f2937;
+        animation: cras-dp-in .12s ease-out;
+      }
+      @keyframes cras-dp-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+      .cras-dp-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+      .cras-dp-sel {
+        flex: 0 1 46%;
+        min-width: 0;
+        height: 34px !important;
+        min-height: 0 !important;
+        height: 34px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        background: #fff;
+        color: #1f2937;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 0 6px;
+        cursor: pointer;
+        text-overflow: ellipsis;
+      }
+      .cras-dp-sel:focus { outline: none; border-color: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,.2); }
+      .cras-dp-nav {
+        flex: 0 0 auto;
+        width: 32px;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        background: #fff;
+        color: #374151;
+        cursor: pointer;
+        font-size: 16px;
+        line-height: 1;
+        padding: 0;
+      }
+      .cras-dp-nav:hover { background: #f9fafb; border-color: #9ca3af; }
+      .cras-dp-nav:disabled { opacity: .35; cursor: default; }
+      .cras-dp-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+      .cras-dp-wd {
+        text-align: center;
+        font-size: 10px;
+        font-weight: 700;
+        color: #9ca3af;
+        padding: 2px 0 4px;
+        text-transform: uppercase;
+        letter-spacing: .02em;
+      }
+      .cras-dp-day {
+        height: 34px;
+        min-height: 0 !important;
+        width: auto !important;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        background: transparent;
+        color: #374151;
+        font-size: 13px;
+        cursor: pointer;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+      }
+      .cras-dp-day:hover { background: #f0fdf4; }
+      .cras-dp-day.is-out { color: #d1d5db; cursor: default; }
+      .cras-dp-day.is-out:hover { background: transparent; }
+      .cras-dp-day.is-today { border-color: #16a34a; color: #15803d; font-weight: 700; }
+      .cras-dp-day.is-sel { background: #16a34a; color: #fff; font-weight: 700; border-color: #16a34a; }
+      .cras-dp-day.is-sel:hover { background: #15803d; }
+      .cras-dp-day:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(22,163,74,.25); }
+      /* marcas de vagas disponiveis (so no calendario de Remarcar/Agendar) */
+      .cras-dp-day.has-vagas::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        bottom: 3px;
+        width: 5px;
+        height: 5px;
+        margin-left: -2.5px;
+        border-radius: 999px;
+        background: #16a34a;
+      }
+      .cras-dp-day.is-sel.has-vagas::after { background: #ffffff; }
+      .cras-dp-day.is-vagas-off { opacity: .55; }
+      .cras-dp-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid #f3f4f6;
+      }
+      .cras-dp-hoje {
+        border: 1px solid #d1d5db;
+        background: #fff;
+        color: #374151;
+        font-size: 12px;
+        font-weight: 600;
+        border-radius: 8px;
+        padding: 6px 10px;
+        cursor: pointer;
+      }
+      .cras-dp-hoje:hover { background: #f9fafb; }
+      .cras-dp-hoje:disabled { opacity: .4; cursor: default; }
+      .cras-dp-legenda { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; color: #15803d; font-weight: 600; }
+      .cras-dp-legenda i { width: 6px; height: 6px; border-radius: 999px; background: #16a34a; display: inline-block; }
+      .cras-dp-limite { font-size: 10px; color: #9ca3af; text-align: right; line-height: 1.25; }
+      @media (max-width: 480px) {
+        .cras-dp-pop { width: calc(100vw - 12px); padding: 8px; }
+        .cras-dp-day { height: 36px; font-size: 14px; }
+      }
+    </style>
+    <script>
+      /* Calendário próprio do CRAS — aprimora os campos de data já existentes. */
+      (function () {
+        if (window.__crasDatePicker) return;
+        window.__crasDatePicker = true;
+        var MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+        var DIAS = ['D','S','T','Q','Q','S','S'];
+        var ICONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>';
+        var wrapAtual = null, pop = null, refAno = 0, refMes = 0;
+
+        function dois(n) { return String(n).padStart(2, '0'); }
+        function iso(d) { return d.getFullYear() + '-' + dois(d.getMonth() + 1) + '-' + dois(d.getDate()); }
+        function parseIso(v) {
+          var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || ''));
+          if (!m) return null;
+          var d = new Date(+m[1], +m[2] - 1, +m[3]);
+          return isNaN(d.getTime()) ? null : d;
+        }
+        function hojeIso() { return iso(new Date()); }
+        /* ---- vagas por dia (opcional, so depois de informado) ---- */
+        var vagasCfg = null, vagasFila = null;
+        function carregarVagas() {
+          if (vagasCfg !== null) return;
+          if (vagasFila) return;
+          vagasCfg = false;
+          try {
+            var url = '', key = '';
+            var sc = document.querySelector('script[src*="/assets/index.js"]');
+            var m = /^https?:/.test(location.protocol) ? null : null;
+            url = (window.__CRAS_SB_URL || '') ; key = (window.__CRAS_SB_KEY || '');
+            if (!url || !key) {
+              try {
+                var keys = Object.keys(window.localStorage || {});
+                for (var i = 0; i < keys.length; i++) {
+                  if (!/supabase\.co/.test(keys[i])) continue;
+                  var raw = window.localStorage.getItem(keys[i]);
+                  var o = JSON.parse(raw);
+                  if (o && o.supabaseUrl && o.supabaseKey) { url = o.supabaseUrl; key = o.supabaseKey; break; }
+                }
+              } catch (e) {}
+            }
+            if (!url || !key) { vagasCfg = {}; return; }
+            vagasFila = fetch(url.replace(/\/$/, '') + '/rest/v1/configuracoes?select=chave,valor&chave=in.(vagas_padrao,vagas_distrito,dias_distrito,vagas_dia_0,vagas_dia_1,vagas_dia_2,vagas_dia_3,vagas_dia_4,vagas_dia_5,vagas_dia_6)', { headers: { apikey: key, Authorization: 'Bearer ' + key } })
+              .then(function (r) { return r.json(); })
+              .then(function (rows) {
+                var cfg = {};
+                (rows || []).forEach(function (r) { cfg[r.chave] = r.valor; });
+                vagasCfg = cfg;
+                if (pop && wrapAtual && wrapAtual.querySelector('input[data-cras-vagas="1"]')) {
+                  var inp = wrapAtual.querySelector('input[type="date"]');
+                  marcarVagas(inp);
+                }
+              })
+              .catch(function () { vagasCfg = {}; });
+          } catch (e) { vagasCfg = {}; }
+        }
+        function totalVagas(dia) {
+          var cfg = vagasCfg || {};
+          var d = parseIso(dia);
+          if (!d) return 0;
+          var wd = d.getDay();
+          var porDia = cfg['vagas_dia_' + wd];
+          if (porDia !== undefined && porDia !== '') return parseInt(porDia, 10) || 0;
+          var padrao = parseInt(cfg.vagas_padrao || '', 10) || 20;
+          var distrito = (cfg.dias_distrito || '').split(',').map(function (x) { return x.trim(); });
+          if (distrito.indexOf(String(wd)) !== -1) return parseInt(cfg.vagas_distrito || '', 10) || 15;
+          return padrao;
+        }
+        function marcarVagas(inp) {
+          if (!pop || !inp || inp.getAttribute('data-cras-vagas') !== '1') return;
+          var ocupados = window.__CRAS_OCUPADO_dados || null;
+          if (!ocupados || !vagasCfg) return;
+          var dias = pop.querySelectorAll('.cras-dp-day[data-dia]');
+          for (var i = 0; i < dias.length; i++) {
+            var el = dias[i], k = el.getAttribute('data-dia');
+            var restam = totalVagas(k) - (ocupados[k] || 0);
+            el.classList.remove('has-vagas'); el.classList.remove('is-vagas-off');
+            if (restam > 0) el.classList.add('has-vagas');
+            else el.classList.add('is-vagas-off');
+          }
+        }
+        function limite(inp, attr) {
+          var v = inp.getAttribute(attr);
+          return parseIso(v) ? v : null;
+        }
+        function aplicarData(inp, valor) {
+          var setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+          setter.call(inp, valor);
+          inp.dispatchEvent(new Event('input', { bubbles: true }));
+          inp.dispatchEvent(new Event('change', { bubbles: true }));
+          try { inp.dispatchEvent(new Event('blur', { bubbles: true })); } catch (e) {}
+        }
+
+        /* 1) coloca um botão de calendário ao lado de cada campo de data */
+        function melhorar(inp) {
+          if (!inp || inp.dataset.crasDp === '1') return;
+          if (inp.closest('.cras-dp-wrap') || inp.closest('.cras-dp-pop')) return;
+          if (inp.type !== 'date') return;
+          inp.dataset.crasDp = '1';
+          var wrap = document.createElement('div');
+          wrap.className = 'cras-dp-wrap';
+          inp.parentNode.insertBefore(wrap, inp);
+          wrap.appendChild(inp);
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cras-dp-btn';
+          btn.setAttribute('aria-label', 'Abrir calendário');
+          btn.innerHTML = ICONE;
+          btn.addEventListener('click', function (ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            toggle(inp, wrap);
+          });
+          wrap.appendChild(btn);
+        }
+        function varrer(raiz) {
+          var lista = (raiz || document).querySelectorAll('input[type="date"]');
+          for (var i = 0; i < lista.length; i++) melhorar(lista[i]);
+        }
+
+        /* 2) painel do calendário */
+        function fechar() {
+          if (pop && pop.parentNode) pop.parentNode.removeChild(pop);
+          pop = null;
+          if (wrapAtual) wrapAtual.classList.remove('is-open');
+          wrapAtual = null;
+        }
+        function toggle(inp, wrap) {
+          if (wrapAtual === wrap) { fechar(); return; }
+          fechar();
+          wrapAtual = wrap;
+          wrap.classList.add('is-open');
+          var sel = parseIso(inp.value) || parseIso(hojeIso()) || new Date();
+          refAno = sel.getFullYear();
+          refMes = sel.getMonth();
+          montar(inp, wrap);
+        }
+        function posicionar(wrap) {
+          if (!pop) return;
+          var r = wrap.getBoundingClientRect();
+          var pw = pop.offsetWidth, ph = pop.offsetHeight;
+          var vw = window.innerWidth, vh = window.innerHeight;
+          var top = r.bottom + 6;
+          if (top + ph > vh - 8) {
+            var acima = r.top - ph - 6;
+            top = acima >= 8 ? acima : Math.max(8, vh - ph - 8);
+          }
+          var left = r.left;
+          if (left + pw > vw - 8) left = vw - pw - 8;
+          if (left < 8) left = 8;
+          pop.style.top = Math.round(top) + 'px';
+          pop.style.left = Math.round(left) + 'px';
+        }
+        function montar(inp, wrap) {
+          if (!pop) {
+            pop = document.createElement('div');
+            pop.className = 'cras-dp-pop';
+            pop.setAttribute('role', 'dialog');
+            pop.setAttribute('aria-label', 'Escolher data');
+            document.body.appendChild(pop);
+          }
+          var min = limite(inp, 'min'), max = limite(inp, 'max');
+          var valor = parseIso(inp.value);
+          var selIso = valor ? iso(valor) : '';
+          var html = '';
+          html += '<div class="cras-dp-head" style="display:flex;flex-wrap:nowrap;align-items:center;gap:5px;width:100%">';
+          html += '<button type="button" class="cras-dp-nav" data-nav="-1" aria-label="Mês anterior" style="flex:0 0 26px;width:26px;height:32px;padding:0;font-size:16px;line-height:1">‹</button>';
+          html += '<select class="cras-dp-sel" data-tipo="mes" aria-label="Mês" style="flex:1 1 0;width:0;height:32px;padding:0 2px;font-size:13px">';
+          for (var m = 0; m < 12; m++) html += '<option value="' + m + '"' + (m === refMes ? ' selected' : '') + '>' + MESES[m] + '</option>';
+          html += '</select>';
+          html += '<select class="cras-dp-sel" data-tipo="ano" aria-label="Ano" style="flex:0 0 78px;width:78px;height:32px;padding:0 2px;font-size:13px">';
+          var a0 = refAno - 60, a1 = refAno + 20;
+          if (min) a0 = Math.min(a0, +min.slice(0, 4));
+          if (max) a1 = Math.max(a1, +max.slice(0, 4));
+          for (var a = a0; a <= a1; a++) html += '<option value="' + a + '"' + (a === refAno ? ' selected' : '') + '>' + a + '</option>';
+          html += '</select>';
+          html += '<button type="button" class="cras-dp-nav" data-nav="1" aria-label="Próximo mês" style="flex:0 0 26px;width:26px;height:32px;padding:0;font-size:16px;line-height:1">›</button>';
+          html += '</div>';
+          html += '<div class="cras-dp-grid">';
+          for (var w = 0; w < 7; w++) html += '<div class="cras-dp-wd" style="padding:2px 0 4px;margin:0;text-align:center;font-size:10px;font-weight:700;color:#9ca3af">' + DIAS[w] + '</div>';
+          var primeiro = new Date(refAno, refMes, 1);
+          var inicio = (primeiro.getDay() + 6) % 7; /* começa na segunda */
+          var base = new Date(refAno, refMes, 1 - inicio);
+          var hj = hojeIso();
+          for (var i = 0; i < 42; i++) {
+            var d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+            var k = iso(d);
+            var fora = d.getMonth() !== refMes;
+            var cls = 'cras-dp-day';
+            if (fora) cls += ' is-out';
+            if (k === hj) cls += ' is-today';
+            if (k === selIso) cls += ' is-sel';
+            html += '<button type="button" class="' + cls + '" data-dia="' + k + '"' + (fora ? ' tabindex="-1"' : '') + '>' + d.getDate() + '</button>';
+          }
+          html += '</div>';
+          html += '<div class="cras-dp-foot">';
+          html += '<button type="button" class="cras-dp-hoje" data-hoje="1">Hoje</button>';
+          if (inp.getAttribute('data-cras-vagas') === '1') html += '<span class="cras-dp-legenda"><i></i> dia com vaga</span>';
+          html += '<span class="cras-dp-limite">' + (min && max ? 'De ' + min.split('-').reverse().join('/') + ' a ' + max.split('-').reverse().join('/') : min ? 'A partir de ' + min.split('-').reverse().join('/') : max ? 'Até ' + max.split('-').reverse().join('/') : '') + '</span>';
+          html += '</div>';
+          pop.innerHTML = html;
+          posicionar(wrap);
+          if (inp.getAttribute('data-cras-vagas') === '1') {
+            if (!vagasCfg) carregarVagas();
+            marcarVagas(inp);
+          }
+        }
+        function escolher(inp, k) {
+          var min = limite(inp, 'min'), max = limite(inp, 'max');
+          if (min && k < min) k = min;
+          if (max && k > max) k = max;
+          aplicarData(inp, k);
+          fechar();
+        }
+        document.addEventListener('click', function (ev) {
+          var t = ev.target;
+          if (!pop) return;
+          if (pop.contains(t)) {
+            var nav = t.closest('[data-nav]');
+            var dia = t.closest('[data-dia]');
+            var hj = t.closest('[data-hoje]');
+            if (nav && wrapAtual) {
+              var inp = wrapAtual.querySelector('input[type="date"]');
+              var passo = +nav.getAttribute('data-nav');
+              var nm = refMes + passo;
+              refAno += Math.floor(nm / 12);
+              refMes = ((nm % 12) + 12) % 12;
+              montar(inp, wrapAtual);
+              return;
+            }
+            if (dia && wrapAtual) {
+              if (dia.classList.contains('is-out')) {
+                var dd = parseIso(dia.getAttribute('data-dia'));
+                refAno = dd.getFullYear();
+                refMes = dd.getMonth();
+                montar(wrapAtual.querySelector('input[type="date"]'), wrapAtual);
+                return;
+              }
+              escolher(wrapAtual.querySelector('input[type="date"]'), dia.getAttribute('data-dia'));
+              return;
+            }
+            if (hj && wrapAtual) { escolher(wrapAtual.querySelector('input[type="date"]'), hojeIso()); return; }
+            if (t.tagName === 'SELECT') return;
+            return;
+          }
+          if (wrapAtual && wrapAtual.contains(t)) return;
+          fechar();
+        }, true);
+        document.addEventListener('change', function (ev) {
+          var t = ev.target;
+          if (!pop || !pop.contains(t) || t.tagName !== 'SELECT' || !wrapAtual) return;
+          if (t.getAttribute('data-tipo') === 'mes') refMes = +t.value;
+          else refAno = +t.value;
+          montar(wrapAtual.querySelector('input[type="date"]'), wrapAtual);
+        }, true);
+        window.addEventListener('resize', function () { if (wrapAtual) posicionar(wrapAtual); });
+        window.addEventListener('scroll', function () { if (wrapAtual) posicionar(wrapAtual); }, true);
+        document.addEventListener('keydown', function (ev) {
+          if ((ev.key === 'Escape' || ev.key === 'Esc') && pop) { fechar(); }
+        }, true);
+
+        /* 3) mantém a aba ativa de Configurações sempre visível (rola SÓ a barra) */
+        function centralizarAba(bar) {
+          var ativo = bar.querySelector('button.border-primary');
+          if (!ativo) return;
+          var br = bar.getBoundingClientRect(), ar = ativo.getBoundingClientRect();
+          if (ar.left < br.left || ar.right > br.right) {
+            bar.scrollLeft += (ar.left - br.left) - (br.width - ar.width) / 2;
+          }
+        }
+
+        function iniciar() {
+          varrer(document);
+          var alvo = document.body || document.documentElement;
+          var obs = new MutationObserver(function (muts) {
+            for (var i = 0; i < muts.length; i++) {
+              var m = muts[i];
+              if (m.type === 'attributes' && m.target.classList && m.target.classList.contains('cras-tabs-bar')) {
+                centralizarAba(m.target);
+              }
+              if (m.addedNodes) {
+                for (var j = 0; j < m.addedNodes.length; j++) {
+                  var nd = m.addedNodes[j];
+                  if (nd.nodeType !== 1) continue;
+                  if (nd.matches && nd.matches('input[type="date"]')) melhorar(nd);
+                  if (nd.querySelectorAll) varrer(nd);
+                  if (nd.classList && nd.classList.contains('cras-tabs-bar')) centralizarAba(nd);
+                  var bar = nd.querySelector && nd.querySelector('.cras-tabs-bar');
+                  if (bar) centralizarAba(bar);
+                }
+              }
+            }
+          });
+          obs.observe(alvo, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
+        else iniciar();
+      })();
+    </script>
+    <!-- O pacote principal do app carrega DEPOIS que a API da tela de abertura
+         (window.__crasSplash) já está definida acima, evitando a tela presa em 0%. -->
+    <script>
+/* CRAS Delfinópolis — Encaixe (v164)
+   Módulo complementar: NÃO substitui nenhuma tela do sistema.
+   - Botão "Encaixe" na Agenda e em Atendimentos do dia
+   - Grava no mesmo cadastro de atendimentos (identificado como Encaixe)
+   - Limite diário compartilhado, definido só por administrador
+   - Libera a vaga ao cancelar
+   - Não permite em feriado / dia fechado
+   - Proteção contra cadastros simultâneos (função no banco; se não existir, confere de novo antes de salvar)
+*/
+(function () {
+  'use strict';
+  if (window.__crasEncaixeLoaded) return;
+  window.__crasEncaixeLoaded = true;
+
+  var MARK = '[ENCAIXE]';
+  var MARK_OFF = '[ENCAIXE CANCELADO]';
+  var sb = null, profile = null, authUser = null;
+  var observer = null, modal = null, selectedUser = null, searchTimer = null;
+  var currentLimit = 3, currentCount = 0, closedReason = '';
+
+  /* ---------------- estilo ---------------- */
+  var css = ''
+   + '.crx-btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;padding:9px 15px;background:#198754;color:#fff;font-weight:700;font-size:13px;box-shadow:0 3px 10px rgba(25,135,84,.18);cursor:pointer;white-space:nowrap;transition:.18s}'
+   + '.crx-btn:hover{background:#157347;transform:translateY(-1px)}'
+   + '.crx-count{font-size:11px;color:#64748b;font-weight:700;margin-left:2px;white-space:nowrap}'
+   + '.crx-ov{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.56);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}'
+   + '.crx-modal{width:min(100%,660px);max-height:min(92vh,860px);overflow:auto;background:#fff;border-radius:18px;box-shadow:0 25px 80px rgba(0,0,0,.28);font-family:inherit;color:#1f2937}'
+   + '.crx-head{padding:20px 24px;background:linear-gradient(135deg,#176b45,#21885b);color:#fff;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-radius:18px 18px 0 0}'
+   + '.crx-head h2{font-size:20px;font-weight:800;margin:0}.crx-head p{font-size:12px;margin:5px 0 0;color:#e6fff1}'
+   + '.crx-x{border:0;background:rgba(255,255,255,.15);color:#fff;width:34px;height:34px;border-radius:9px;font-size:22px;cursor:pointer;line-height:1}'
+   + '.crx-body{padding:22px 24px}.crx-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}'
+   + '.crx-f{min-width:0}.crx-f.full{grid-column:1/-1}.crx-f label{display:block;font-size:12px;font-weight:700;color:#475569;margin:0 0 6px}'
+   + '.crx-f input,.crx-f select,.crx-f textarea{box-sizing:border-box;width:100%;border:1px solid #d7dee7;border-radius:9px;padding:10px 11px;background:#fff;color:#1f2937;font:inherit;font-size:14px;outline:none}'
+   + '.crx-f input:focus,.crx-f select:focus,.crx-f textarea:focus{border-color:#269765;box-shadow:0 0 0 3px rgba(38,151,101,.12)}'
+   + '.crx-f textarea{resize:vertical;min-height:78px}.crx-help{font-size:11px;color:#64748b;margin-top:5px}'
+   + '.crx-res{display:none;position:absolute;left:0;right:0;top:100%;max-height:190px;overflow:auto;background:#fff;border:1px solid #d7dee7;border-radius:9px;box-shadow:0 10px 24px rgba(0,0,0,.12);z-index:5}'
+   + '.crx-opt{display:block;width:100%;padding:9px 11px;border:0;border-bottom:1px solid #f1f5f9;background:#fff;text-align:left;cursor:pointer;font-size:13px;color:#1f2937}.crx-opt:hover{background:#f0fdf4}.crx-opt small{display:block;color:#64748b;margin-top:2px}'
+   + '.crx-wrap{position:relative}.crx-st{margin-top:15px;border-radius:10px;padding:10px 12px;font-size:12px;font-weight:600;background:#eff6ff;color:#1d4ed8}'
+   + '.crx-st.warn{background:#fff7ed;color:#9a3412}.crx-st.error{background:#fef2f2;color:#b91c1c}.crx-st.ok{background:#f0fdf4;color:#166534}'
+   + '.crx-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 24px 22px;border-top:1px solid #eef2f7;flex-wrap:wrap}'
+   + '.crx-b{border:0;border-radius:9px;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer}.crx-b.p{background:#198754;color:#fff}.crx-b.s{background:#f1f5f9;color:#475569}.crx-b:disabled{opacity:.55;cursor:not-allowed}'
+   + '.crx-cfgbtn{border:1px solid #dbeafe;background:#eff6ff;color:#1d4ed8;border-radius:9px;padding:8px 11px;font-size:12px;font-weight:700;cursor:pointer}'
+   + '.crx-cfg{display:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:11px;padding:14px;margin-top:14px}.crx-cfg.open{display:block}'
+   + '@media(max-width:560px){.crx-grid{grid-template-columns:1fr}.crx-f.full{grid-column:auto}.crx-body{padding:17px}.crx-head{padding:17px}.crx-foot{padding:14px 17px 18px}.crx-btn{padding:8px 11px}}';
+  css += '.crx-hbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:8px;background:#e67e22;color:#fff;font-family:inherit;font-size:12px;font-weight:500;line-height:1.333;padding:6px 12px;cursor:pointer;white-space:nowrap;transition:background .15s ease;vertical-align:middle}'
+   + '.crx-hbtn:hover{background:#d35400}'
+   + '.crx-hbtn:active{background:#bf4800}'
+   + '.crx-hbtn:focus-visible{outline:2px solid #e67e22;outline-offset:2px}'
+   + '.crx-hbtn-ico{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}'
+   + '.crx-hbtn-count{display:inline-flex;align-items:center;height:16px;padding:0 5px;border-radius:999px;background:rgba(255,255,255,.24);font-size:10.5px;font-weight:700;letter-spacing:.2px}'
+   + '.crx-hbtn.full{background:#c0392b}'
+   + '.crx-hbtn.full:hover{background:#a93226}'
+   + '.crx-hbtn.full .crx-hbtn-count{background:rgba(255,255,255,.28)}'
+   + '.crx-setmsg{font-size:12px;margin-top:10px;min-height:16px}';
+  var st = document.createElement('style');
+  st.id = 'crx-styles'; st.textContent = css; document.head.appendChild(st);
+
+  /* ---------------- utilidades ---------------- */
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function logdbg() {}
+  function today() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function norm(s) {
+    return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+  function isEncaixe(obs) { return /\[ENCAIXE\]/i.test(String(obs || '')); }
+  function say(text, type) {
+    var el = modal && modal.querySelector('#crx-status');
+    if (!el) return;
+    el.className = 'crx-st ' + (type || '');
+    el.textContent = text;
+  }
+  function isAdmin() { return !!(profile && String(profile.perfil || '').toLowerCase() === 'admin'); }
+
+    /* ---------------- botão na tela ----------------
+     O botão tem lugar próprio: um botão fixo criado por este módulo, sempre no
+     mesmo canto da tela. Não depende de existir título, campo de data ou botão
+     na tela do sistema, por isso aparece igual em Agenda e em Atendimentos do dia. */
+  var hbtn = null, hcount = null, lastRoute = '', btnTick = null, domObs = null;
+
+  function currentRoute() {
+    var path = '', hash = '';
+    try { path = String((window.location && window.location.pathname) || ''); } catch (e) { path = ''; }
+    try { hash = String((window.location && window.location.hash) || ''); } catch (e) { hash = ''; }
+    if (hash.indexOf('#/') === 0) path = hash.slice(1);
+    path = path.split('?')[0].replace(/\/+$/, '');
+    if (/\/atendimentos$/i.test(path)) return 'atendimentos';
+    if (/\/agenda$/i.test(path)) return 'agenda';
+    if (/\/configuracoes$/i.test(path)) return 'config';
+    return '';
+  }
+
+  function setCounter(txt, full) {
+    if (hcount) hcount.textContent = String(txt).replace(/\s*hoje\s*$/i, '');
+    if (hbtn) {
+      hbtn.className = 'crx-hbtn' + (full ? ' full' : '');
+      hbtn.title = 'Encaixe: ' + txt + ' (registrar atendimento fora da agenda)';
+    }
+    var now = document.getElementById('crx-set-now');
+    if (now) now.textContent = 'Hoje: ' + String(txt).replace(/\s*hoje\s*$/i, '') + '.';
+  }
+
+  var ICON_PLUS = '<span class="crx-hbtn-ico" aria-hidden="true">'
+    + '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></span>';
+
+  function buildButton() {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'crx-btn';
+    b.className = 'crx-hbtn';
+    b.title = 'Registrar atendimento fora da agenda (Encaixe)';
+    b.innerHTML = ICON_PLUS + '<span>Encaixe</span><span class="crx-hbtn-count">0/3</span>';
+    b.addEventListener('click', openModal);
+    hbtn = b;
+    hcount = b.querySelector('.crx-hbtn-count');
+    return b;
+  }
+
+  /* Em "Atendimentos do dia": fica junto do campo de data, na mesma altura. */
+  function headerSlot() {
+    var h1s = document.querySelectorAll('h1'), i, j, t, host, row, c;
+    for (i = 0; i < h1s.length; i++) {
+      t = String(h1s[i].textContent || '').replace(/\s+/g, ' ').trim();
+      if (!/^Atendimentos do dia$/i.test(t)) continue;
+      host = h1s[i].parentElement;
+      row = host && host.parentElement;
+      if (!row) continue;
+      for (j = 0; j < row.children.length; j++) {
+        c = row.children[j];
+        if (c === host) continue;
+        if (c.querySelector && c.querySelector('input')) return c;
+      }
+      return row;
+    }
+    return null;
+  }
+
+  /* Na Agenda: fica junto dos botões "Fechar Dia / Marcar Distrito / Reabrir Dia". */
+  function panelSlot() {
+    var asides = document.querySelectorAll('aside[role="dialog"]'), i, j, rows;
+    for (i = 0; i < asides.length; i++) {
+      rows = asides[i].querySelectorAll('div.flex.flex-wrap.gap-2');
+      for (j = 0; j < rows.length; j++) {
+        if (/Reabrir Dia/i.test(rows[j].textContent || '')) return rows[j];
+      }
+    }
+    return null;
+  }
+
+  function placeButton() {
+    if (!hbtn) buildButton();
+    var route = currentRoute(), slot = null;
+    if (route === 'atendimentos') slot = headerSlot();
+    else if (route === 'agenda') slot = panelSlot();
+    if (!slot) {
+      if (hbtn.parentNode) hbtn.parentNode.removeChild(hbtn);
+      return false;
+    }
+    if (hbtn.parentNode !== slot) slot.appendChild(hbtn);
+    if (route === 'atendimentos') matchField(slot);
+    else { hbtn.style.height = ''; hbtn.style.paddingTop = ''; hbtn.style.paddingBottom = ''; }
+    return true;
+  }
+
+  /* o botão fica com a mesma altura do campo de data (padronizado) */
+  function matchField(slot) {
+    if (!hbtn) return;
+    var inp = slot.querySelector('input');
+    if (!inp) return;
+    var field=inp.closest('.form-group');if(field && field.parentNode===slot)field.style.marginBottom='0';
+    var wrap=inp.closest('.cras-dp-wrap')||inp;
+    var h = Math.round(wrap.getBoundingClientRect().height);
+    if (h > 16 && h < 100) {
+      hbtn.style.minHeight='0';hbtn.style.boxSizing='border-box';
+      hbtn.style.height = h + 'px';
+      hbtn.style.paddingTop = '0';
+      hbtn.style.paddingBottom = '0';
+    }
+  }
+
+  function syncButton() {
+    var route = currentRoute();
+    if (!route) {
+      if (hbtn && hbtn.parentNode) hbtn.parentNode.removeChild(hbtn);
+      lastRoute = '';
+      return;
+    }
+    if (!document.body) return;
+    placeButton();
+    if (route !== lastRoute) {
+      lastRoute = route;
+      refreshCounter();
+      setTimeout(markScreens, 700);
+    }
+  }
+
+  /* ---------------- aba de configuração (Configurações > Vagas por Dia) ---------------- */
+  function activeTabName() {
+    var bar = document.querySelector('.cras-tabs-bar');
+    if (!bar) return '';
+    var bs = bar.querySelectorAll('button'), i;
+    for (i = 0; i < bs.length; i++) {
+      if (/border-primary/.test(String(bs[i].className || ''))) return String(bs[i].textContent || '').trim();
+    }
+    return '';
+  }
+
+  function configPanel() {
+    var all = document.querySelectorAll('.page-container div.space-y-4'), i, el, r, area;
+    var best = null, bestArea = 1e12;
+    for (i = 0; i < all.length; i++) {
+      el = all[i];
+      if (!/Configurações Gerais de Vagas/i.test(el.textContent || '')) continue;
+      r = el.getBoundingClientRect();
+      if (r.width < 40 || r.height < 10) continue;
+      area = r.width * r.height;
+      if (area < bestArea) { bestArea = area; best = el; }
+    }
+    return best;
+  }
+
+  function buildConfigCard() {
+    var card = document.createElement('div');
+    card.id = 'crx-cfg-card';
+    card.className = 'card p-6 p-5';
+    card.innerHTML = ''
+      + '<div class="flex items-center gap-2 mb-1">'
+      + '  <span class="text-primary" style="display:inline-flex;color:#1a5276">'
+      + '    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>'
+      + '  </span>'
+      + '  <h3 class="font-semibold text-gray-700">Encaixe (atendimento fora da agenda)</h3>'
+      + '</div>'
+      + '<p class="text-xs text-gray-400 mb-4">Quantidade máxima de Encaixes que podem ser registrados por dia, somando todos os profissionais. Ao atingir o limite, o botão Encaixe bloqueia até alguém cancelar um Encaixe do mesmo dia.</p>'
+      + '<div class="flex items-center gap-4">'
+      + '  <div class="flex-1 min-w-0">'
+      + '    <label class="block text-sm font-medium text-gray-700" for="crx-set-limit">Encaixes por dia</label>'
+      + '    <p class="text-xs text-gray-400" id="crx-set-now" style="margin-top:2px">—</p>'
+      + '  </div>'
+      + '  <input id="crx-set-limit" type="number" min="1" max="99" step="1" value="3" class="border rounded-lg px-3 py-2 text-sm text-center" style="width:80px">'
+      + '  <button id="crx-set-save" type="button" class="inline-flex items-center justify-center font-medium rounded-lg transition-all bg-primary text-white px-4 py-2 text-sm gap-2" style="background:#1a5276">Salvar</button>'
+      + '</div>'
+      + '<p id="crx-set-msg" class="crx-setmsg"></p>';
+    card.querySelector('#crx-set-save').addEventListener('click', saveLimitFromConfig);
+    return card;
+  }
+
+  function saveLimitFromConfig() {
+    var inp = document.getElementById('crx-set-limit');
+    var msg = document.getElementById('crx-set-msg');
+    if (!inp || !msg) return;
+    var v = Number(inp.value);
+    if (!Number.isInteger(v) || v < 1 || v > 99) {
+      msg.style.color = '#b91c1c';
+      msg.textContent = 'Informe um número inteiro entre 1 e 99.';
+      return;
+    }
+    var btn = document.getElementById('crx-set-save');
+    if (btn) btn.disabled = true;
+    api('/rest/v1/configuracoes?on_conflict=chave', {
+      method: 'POST',
+      prefer: 'resolution=merge-duplicates,return=minimal',
+      body: { chave: 'encaixe_limite_diario', valor: String(v) }
+    }).then(function () {
+      currentLimit = v;
+      msg.style.color = '#15803d';
+      msg.textContent = 'Limite salvo: ' + v + ' Encaixe(s) por dia. Vale para todos os profissionais e para as duas telas.';
+      refreshCounter();
+    }).catch(function (e) {
+      msg.style.color = '#b91c1c';
+      msg.textContent = 'Não foi possível salvar: ' + ((e && e.message) ? e.message : e);
+    }).then(function () { if (btn) btn.disabled = false; });
+  }
+
+  function syncConfig() {
+    var old = document.getElementById('crx-cfg-card');
+    var onVagas = currentRoute() === 'config' && /^Vagas por Dia$/i.test(activeTabName());
+    if (!onVagas) {
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      if (old) old.removeAttribute('id');
+      return;
+    }
+    var host = configPanel();
+    if (old && host && old.parentNode && old.parentNode !== host) { old.parentNode.removeChild(old); old.removeAttribute('id'); old = null; }
+    if (!host) return;
+    if (host.querySelector('#crx-cfg-card')) return;
+    var card = buildConfigCard(), anchor = null, i, kids = host.children;
+    for (i = 0; i < kids.length; i++) {
+      if (/^Configurações Gerais de Vagas/i.test(String(kids[i].textContent || '').trim())) { anchor = kids[i]; break; }
+    }
+    if (anchor && anchor.parentNode === host) host.insertBefore(card, anchor.nextSibling);
+    else host.appendChild(card);
+    var inp = document.getElementById('crx-set-limit');
+    if (inp) {
+      getLimit().then(function (lim) {
+        if (inp && !inp.dataset.touched) inp.value = String(lim);
+        refreshCounter();
+      }).catch(function () {});
+      inp.addEventListener('input', function () { inp.dataset.touched = '1'; });
+    }
+    if (card) refreshCounter();
+  }
+
+  function nudge() {
+    if (btnTick) return;
+    btnTick = setTimeout(function () {
+      btnTick = null;
+      try { syncButton(); } catch (e) {} try { syncConfig(); } catch (e) {}
+    }, 180);
+  }
+
+  /* Se a tela se redesenhar, o botão volta para o lugar sozinho. */
+  function watchDom() {
+    if (domObs) return;
+    try {
+      domObs = new MutationObserver(function () { nudge(); });
+      domObs.observe(document.body, { childList: true, subtree: true });
+    } catch (e) { domObs = null; }
+  }
+
+  function watchNavigation() {
+    try {
+      var hook = function (name) {
+        var orig = window.history && window.history[name];
+        if (typeof orig !== 'function' || orig.__crxNav) return;
+        var fn = function () { var r = orig.apply(window.history, arguments); nudge(); return r; };
+        fn.__crxNav = 1;
+        window.history[name] = fn;
+      };
+      hook('pushState'); hook('replaceState');
+    } catch (e) {}
+    ['popstate', 'hashchange', 'pageshow', 'focus', 'cras-encaixe-sync', 'cras-supabase-ready'].forEach(function (ev) {
+      try { window.addEventListener(ev, nudge); } catch (e) {}
+      try { document.addEventListener(ev, nudge); } catch (e) {}
+    });
+    setInterval(function () { if (currentRoute() !== lastRoute) nudge(); }, 700);
+  }
+
+  /* Mostra no prontuário / na lista de atendimentos que aquele registro é um Encaixe. */
+  function markScreens() {
+    var nodes = document.querySelectorAll('div,p,span,td,li,small,strong');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.children && el.children.length > 0) continue;
+      var t = (el.textContent || '').trim();
+      if (t.indexOf('[ENCAIXE]') !== 0) continue;
+      if (el.parentNode && el.parentNode.querySelector && el.parentNode.querySelector('.crx-encaixe-tag')) continue;
+      var clean = t.replace(/^\[ENCAIXE\]\s*[\-–:]?\s*/i, '').trim();
+      el.textContent = clean || 'Encaixe';
+      el.style.color = '#166534';
+      el.style.fontWeight = '600';
+      var tag = document.createElement('span');
+      tag.className = 'crx-encaixe-tag';
+      tag.textContent = 'ENC';
+      tag.title = 'Atendimento do tipo Encaixe (fora da agenda normal)';
+      tag.style.cssText = 'display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#e8f6ef;color:#166534;border:1px solid #b7e3cb;font-size:10px;font-weight:800;letter-spacing:.4px;vertical-align:middle';
+      if (el.parentNode) el.parentNode.insertBefore(tag, el.nextSibling);
+    }
+  }
+  function refreshCounter() {
+    if (!accessToken()) { setCounter('0/' + currentLimit + ' hoje', false); return; }
+    var d = today();
+    Promise.all([getLimit(), countEncaixes(d)]).then(function (r) {
+      currentLimit = r[0]; currentCount = r[1];
+      setCounter(r[1] + '/' + r[0] + ' hoje', r[1] >= r[0]);
+    }).catch(function () {});
+  }
+
+  /* ---------------- acesso aos dados --------------
+     Fala direto com o banco usando a sessão que já está aberta no navegador.
+     Não depende de nenhum arquivo do sistema que possa estar velho no cache. */
+  var SB_URL = 'https://tizruuquhhpmykkjsmpn.supabase.co';
+  var SB_KEY = 'sb_publishable_l-COxHSUAoiOf7PMXAb3SQ_ZWZk1v1w';
+
+  function accessToken() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || !/-auth-token$/.test(k)) continue;
+        var raw = null;
+        try { raw = localStorage.getItem(k); } catch (e) { raw = null; }
+        if (!raw) continue;
+        var o = null;
+        try { o = JSON.parse(raw); } catch (e) { o = null; }
+        if (o && o.access_token) return o.access_token;
+        if (o && o.currentSession && o.currentSession.access_token) return o.currentSession.access_token;
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  function totalFrom(cr) {
+    if (!cr) return null;
+    var parts = String(cr).split('/');
+    var n = Number(parts[1]);
+    return isNaN(n) ? null : n;
+  }
+
+  function api(path, opt) {
+    opt = opt || {};
+    var h = { apikey: SB_KEY };
+    var tk = accessToken();
+    if (tk) h.Authorization = 'Bearer ' + tk;
+    if (opt.prefer) h.Prefer = opt.prefer;
+    if (opt.range) h.Range = opt.range;
+    if (opt.body !== undefined) h['Content-Type'] = 'application/json';
+    return fetch(SB_URL + path, {
+      method: opt.method || 'GET',
+      headers: h,
+      body: opt.body === undefined ? undefined : JSON.stringify(opt.body),
+      cache: 'no-store',
+      credentials: 'omit'
+    }).then(function (r) {
+      return r.text().then(function (txt) {
+        var data = null;
+        if (txt) { try { data = JSON.parse(txt); } catch (e) { data = txt; } }
+        if (!r.ok) {
+          var msg = (data && (data.message || data.error_description || data.hint || data.msg)) || ('Falha de comunicação (' + r.status + ')');
+          var err = new Error(msg);
+          err.code = (data && data.code) || ('HTTP' + r.status);
+          err.status = r.status;
+          throw err;
+        }
+        return { data: data, total: totalFrom(r.headers.get('content-range')) };
+      });
+    });
+  }
+  function enc(v) { return encodeURIComponent(v); }
+
+  function selectRows(path) {
+    return api(path).then(function (r) { return (r.data || []); });
+  }
+
+  function getLimit() {
+    return api('/rest/v1/configuracoes?select=valor&chave=eq.encaixe_limite_diario&limit=1')
+      .then(function (r) {
+        var row = r.data && r.data[0];
+        var v = row && Number(row.valor);
+        return v > 0 ? v : 3;
+      })
+      .catch(function () { return 3; });
+  }
+
+  function countEncaixes(date) {
+    var path = '/rest/v1/atendimentos?select=id&data=eq.' + enc(date)
+      + '&status=neq.cancelado'
+      + '&observacoes=ilike.' + enc('*[ENCAIXE]*');
+    return api(path, { prefer: 'count=exact' })
+      .then(function (r) {
+        if (r.total !== null && r.total !== undefined) return r.total;
+        return (r.data && r.data.length) || 0;
+      });
+  }
+
+  function getClosedReason(date) {
+    return Promise.all([
+      api('/rest/v1/feriados?select=data,nome&data=eq.' + enc(date) + '&fechado=eq.true&limit=1')
+        .then(function (r) { return (r.data && r.data[0]) || null; })
+        .catch(function () { return null; }),
+      api('/rest/v1/configuracoes?select=valor&chave=eq.agenda_dia_vagas&limit=1')
+        .then(function (r) { return (r.data && r.data[0]) || null; })
+        .catch(function () { return null; })
+    ]).then(function (r) {
+      if (r[0] && r[0].data) return 'Esta data está marcada como feriado/dia fechado.';
+      var map = {};
+      try { map = JSON.parse((r[1] && r[1].valor) || '{}') || {}; } catch (e) { map = {}; }
+      if (Object.prototype.hasOwnProperty.call(map, date) && Number(map[date]) === 0) return 'Esta data está fechada na Agenda.';
+      return '';
+    });
+  }
+
+  /* ---------------- janela ---------------- */
+  function applyProfile() {
+    if (!modal) return;
+    var box = modal.querySelector('#crx-admin');
+    if (!box) return;
+    var cfg = modal.querySelector('#crx-cfg');
+    var btn = box.querySelector('.crx-cfgbtn');
+    if (isAdmin()) {
+      if (!btn) {
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'crx-cfgbtn';
+        btn.textContent = 'Configurar limite';
+        btn.addEventListener('click', function () {
+          if (!modal) return;
+          var p = modal.querySelector('#crx-cfg');
+          if (!p) return;
+          p.classList.toggle('open');
+          modal.querySelector('#crx-limit').value = String(currentLimit);
+        });
+        box.insertBefore(btn, box.firstChild);
+      }
+      if (cfg) cfg.style.display = '';
+    } else {
+      if (btn && btn.parentNode) btn.parentNode.removeChild(btn);
+      if (cfg) cfg.style.display = 'none';
+    }
+  }
+
+  function makeModal() {
+    if (modal) modal.remove();
+    modal = document.createElement('div');
+    modal.className = 'crx-ov';
+    modal.innerHTML = ''
+      + '<section class="crx-modal" role="dialog" aria-modal="true" aria-labelledby="crx-title">'
+      + '<header class="crx-head"><div><h2 id="crx-title">Novo Encaixe</h2><p>Atendimento fora da agenda normal &bull; limite compartilhado do dia</p></div><button type="button" class="crx-x" aria-label="Fechar">&times;</button></header>'
+      + '<div class="crx-body">'
+      + '<div class="crx-grid">'
+      + '<div class="crx-f"><label for="crx-date">Data *</label><input id="crx-date" type="date" required></div>'
+      + '<div class="crx-f"><label for="crx-time">Horário</label><input id="crx-time" type="time" value="08:00"></div>'
+      + '<div class="crx-f full"><label for="crx-user">Cidadão *</label><div class="crx-wrap"><input id="crx-user" type="text" placeholder="Digite o nome ou CPF..." autocomplete="off"><div id="crx-res" class="crx-res"></div></div><div id="crx-sel" class="crx-help">Nenhum cidadão selecionado.</div></div>'
+      + '<div class="crx-f"><label for="crx-type">Tipo de Atendimento *</label><select id="crx-type"><option value="">Carregando...</option></select></div>'
+      + '<div class="crx-f"><label for="crx-prof">Profissional</label><select id="crx-prof"><option value="">Não informado</option></select></div>'
+      + '<div class="crx-f full"><label for="crx-notes">Observações</label><textarea id="crx-notes" placeholder="Motivo e informações do atendimento..."></textarea><div class="crx-help">O registro fica identificado como Encaixe no prontuário e nos relatórios.</div></div>'
+      + '</div>'
+      + '<div id="crx-status" class="crx-st">Verificando o dia...</div>'
+      + '<div id="crx-cfg" class="crx-cfg"><div class="crx-f"><label for="crx-limit">Máximo de Encaixes por dia (todos os profissionais)</label><input id="crx-limit" type="number" min="1" max="99" step="1" value="3"></div><div class="crx-help">Somente administradores alteram este limite. Cancelamentos liberam a vaga.</div><div style="display:flex;justify-content:flex-end;margin-top:10px"><button id="crx-savelimit" type="button" class="crx-b p">Salvar limite</button></div></div>'
+      + '</div>'
+      + '<footer class="crx-foot"><div id="crx-admin"></div><div style="display:flex;gap:8px;margin-left:auto"><button type="button" id="crx-cancel" class="crx-b s">Fechar</button><button type="button" id="crx-save" class="crx-b p">Salvar Encaixe</button></div></footer>'
+      + '</section>';
+    document.body.appendChild(modal);
+    modal.querySelector('.crx-x').addEventListener('click', closeModal);
+    modal.querySelector('#crx-cancel').addEventListener('click', closeModal);
+    modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+    modal.querySelector('#crx-date').addEventListener('change', checkDay);
+    modal.querySelector('#crx-user').addEventListener('input', searchUsers);
+    modal.querySelector('#crx-user').addEventListener('focus', searchUsers);
+    modal.querySelector('#crx-save').addEventListener('click', saveEncaixe);
+    modal.querySelector('#crx-savelimit').addEventListener('click', saveLimit);
+    var ver = document.createElement('span');
+    ver.className = 'crx-ver';
+    ver.textContent = 'Encaixe v181';
+    ver.style.cssText = 'font-size:10px;color:#94a3b8;font-weight:700;margin-right:8px;letter-spacing:.3px';
+    modal.querySelector('#crx-admin').appendChild(ver);
+    applyProfile();
+    var d = today();
+    var inputs = document.querySelectorAll('input[type="date"]');
+    for (var i = 0; i < inputs.length; i++) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(inputs[i].value || '')) { d = inputs[i].value; break; }
+    }
+    modal.querySelector('#crx-date').value = d;
+    selectedUser = null;
+  }
+  function closeModal() { if (modal) modal.remove(); modal = null; selectedUser = null; }
+  function openModal() {
+    if (!sb) sb = findClient();
+    makeModal();
+    applyProfile();
+    loadProfile()
+      .then(function () { applyProfile(); return loadOptions(); })
+      .then(checkDay)
+      .catch(function () { checkDay(); });
+  }
+  function loadOptions() {
+    return Promise.all([
+      selectRows('/rest/v1/tipos_atendimento?select=id,nome&ativo=eq.true&order=nome'),
+      selectRows('/rest/v1/profissionais?select=id,nome&ativo=eq.true&order=nome'),
+      getLimit()
+    ]).then(function (r) {
+      var ts = modal.querySelector('#crx-type');
+      ts.innerHTML = '<option value="">Selecione...</option>';
+      (r[0] || []).forEach(function (x) {
+        var o = document.createElement('option'); o.value = x.id; o.textContent = x.nome; ts.appendChild(o);
+      });
+      var ps = modal.querySelector('#crx-prof');
+      ps.innerHTML = '<option value="">Não informado</option>';
+      (r[1] || []).forEach(function (x) {
+        var o = document.createElement('option'); o.value = x.id; o.textContent = x.nome; ps.appendChild(o);
+      });
+      currentLimit = r[2];
+      var li = modal.querySelector('#crx-limit');
+      if (li) li.value = String(currentLimit);
+    }).catch(function (e) {
+      if (e && (e.status === 401 || e.status === 403)) {
+        say('Sua sessão expirou. Saia e entre novamente no sistema para registrar o Encaixe.', 'error');
+      } else {
+        say('Não foi possível carregar tipos e profissionais: ' + (e && e.message ? e.message : e), 'error');
+      }
+    });
+  }
+  function searchUsers() {
+    if (!modal) return;
+    var input = modal.querySelector('#crx-user');
+    var q = input.value.trim();
+    selectedUser = null;
+    modal.querySelector('#crx-sel').textContent = 'Selecione um cidadão na lista.';
+    var box = modal.querySelector('#crx-res');
+    if (searchTimer) clearTimeout(searchTimer);
+    if (q.length < 2) { box.style.display = 'none'; return; }
+    searchTimer = setTimeout(function () {
+      var safe = q.replace(/[%_]/g, '');
+      var caminho = '/rest/v1/usuarios?select=id,nome,cpf&or='
+        + enc('(nome.ilike.*' + safe + '*,cpf.ilike.*' + safe + '*)')
+        + '&order=nome&limit=15';
+      api(caminho)
+        .then(function (r) {
+          var lista = (r && r.data) || [];
+          box.innerHTML = '';
+          lista.forEach(function (u) {
+            var b = document.createElement('button');
+            b.type = 'button'; b.className = 'crx-opt';
+            b.innerHTML = '<span>' + esc(u.nome) + '</span><small>' + esc(u.cpf || 'CPF não informado') + '</small>';
+            b.addEventListener('click', function () {
+              selectedUser = u; input.value = u.nome;
+              modal.querySelector('#crx-sel').textContent = 'Selecionado: ' + u.nome + (u.cpf ? ' • CPF ' + u.cpf : '');
+              box.style.display = 'none';
+            });
+            box.appendChild(b);
+          });
+          if (!lista.length) {
+            var e = document.createElement('div'); e.className = 'crx-opt'; e.textContent = 'Nenhum cidadão encontrado.'; box.appendChild(e);
+          }
+          box.style.display = 'block';
+        })
+        .catch(function (e) { say('Erro ao buscar cidadão: ' + (e && e.message ? e.message : e), 'error'); });
+    }, 220);
+  }
+
+  /* ---------------- verificação do dia ---------------- */
+  function checkDay() {
+    if (!modal) return Promise.resolve();
+    var date = modal.querySelector('#crx-date').value;
+    if (!date) return Promise.resolve();
+    return Promise.all([getClosedReason(date), countEncaixes(date), getLimit()])
+      .then(function (r) {
+        closedReason = r[0]; currentCount = r[1]; currentLimit = r[2];
+        var save = modal.querySelector('#crx-save');
+        if (closedReason) {
+          say(closedReason + ' Não é possível registrar Encaixe.', 'error');
+          save.disabled = true;
+        } else if (currentCount >= currentLimit) {
+          say('Limite do dia atingido: ' + currentCount + '/' + currentLimit + '. Cancelar um Encaixe libera a vaga.', 'warn');
+          save.disabled = true;
+        } else {
+          say('Disponível: ' + currentCount + ' de ' + currentLimit + ' Encaixes usados neste dia.', 'ok');
+          save.disabled = false;
+        }
+        setCounter(currentCount + '/' + currentLimit + ' hoje', currentCount >= currentLimit);
+      })
+      .catch(function (e) {
+        say('Não foi possível verificar o limite do dia: ' + (e && e.message ? e.message : e), 'error');
+        var s2 = modal.querySelector('#crx-save'); if (s2) s2.disabled = true;
+      });
+  }
+  function saveLimit() {
+    if (!isAdmin()) return;
+    var v = Number(modal.querySelector('#crx-limit').value);
+    if (!Number.isInteger(v) || v < 1 || v > 99) { say('Informe um número inteiro entre 1 e 99.', 'error'); return; }
+    var btn = modal.querySelector('#crx-savelimit');
+    btn.disabled = true;
+    api('/rest/v1/configuracoes?on_conflict=chave', {
+      method: 'POST',
+      prefer: 'resolution=merge-duplicates,return=minimal',
+      body: { chave: 'encaixe_limite_diario', valor: String(v) }
+    })
+      .then(function () {
+        currentLimit = v;
+        say('Limite atualizado para ' + v + ' Encaixe(s) por dia. Vale para todos os profissionais e as duas telas.', 'ok');
+        return checkDay();
+      })
+      .catch(function (e) { say('Não foi possível salvar o limite: ' + (e && e.message ? e.message : e), 'error'); })
+      .then(function () { btn.disabled = false; });
+  }
+
+  /* ---------------- gravação ---------------- */
+  function saveEncaixe() {
+    if (!modal) return;
+    var date = modal.querySelector('#crx-date').value;
+    var time = modal.querySelector('#crx-time').value || null;
+    var typeId = modal.querySelector('#crx-type').value;
+    var profId = modal.querySelector('#crx-prof').value || null;
+    var notes = modal.querySelector('#crx-notes').value.trim();
+    if (!date || !selectedUser || !typeId) {
+      say('Preencha a data, selecione o cidadão e escolha o tipo de atendimento.', 'error');
+      return;
+    }
+    var btn = modal.querySelector('#crx-save');
+    btn.disabled = true; btn.textContent = 'Salvando...';
+    var cidadao = selectedUser;
+    function gravar() {
+      return api('/rest/v1/rpc/cras_registrar_encaixe', {
+        method: 'POST',
+        prefer: 'return=minimal',
+        body: { p_data: date, p_horario: time, p_tipo_id: typeId, p_profissional_id: profId, p_usuario_id: cidadao.id, p_observacoes: notes }
+      });
+    }
+    function gravarDireto() {
+      return api('/rest/v1/atendimentos', {
+        method: 'POST',
+        prefer: 'return=minimal',
+        body: {
+          data: date, horario: time, tipo_id: typeId, profissional_id: profId,
+          usuario_id: cidadao.id,
+          observacoes: MARK + (notes ? ' ' + notes : ''),
+          status: 'agendado'
+        }
+      });
+    }
+    checkDay()
+      .then(function () {
+        if (closedReason) throw new Error(closedReason);
+        if (currentCount >= currentLimit) throw new Error('Limite diário de Encaixes atingido (' + currentCount + '/' + currentLimit + ').');
+        return gravar().catch(function (e) {
+          var semFuncao = e && (e.code === 'PGRST202' || e.status === 404 || /could not find the function|function.*not found|schema cache/i.test(e.message || ''));
+          if (!semFuncao) throw e;
+          /* Plano B (função do banco ainda não instalada): confere de novo e grava direto. */
+          return Promise.all([getClosedReason(date), countEncaixes(date), getLimit()]).then(function (r) {
+            if (r[0]) throw new Error(r[0]);
+            if (r[1] >= r[2]) throw new Error('Limite diário de Encaixes atingido (' + r[1] + '/' + r[2] + ').');
+            return gravarDireto();
+          });
+        });
+      })
+      .then(function () {
+        say('Encaixe registrado com sucesso. Atualizando a tela...', 'ok');
+        btn.textContent = 'Registrado';
+        setTimeout(function () { window.location.reload(); }, 900);
+      })
+      .catch(function (e) {
+        say(e && e.message ? e.message : 'Não foi possível registrar o Encaixe.', 'error');
+        btn.disabled = false; btn.textContent = 'Salvar Encaixe';
+      });
+  }
+
+  /* ---------------- início ---------------- */
+  function loadProfile() {
+    if (!accessToken()) { authUser = null; profile = null; return Promise.resolve(null); }
+    return api('/auth/v1/user').then(function (r) {
+      authUser = (r && r.data && r.data.id) ? r.data : null;
+      if (!authUser) { profile = null; return null; }
+      return api('/rest/v1/profiles?select=id,nome,perfil&id=eq.' + enc(authUser.id) + '&limit=1')
+        .then(function (p) { profile = (p && p.data && p.data[0]) || null; })
+        .catch(function () { profile = null; });
+    }).catch(function () {
+      authUser = null; profile = null; return null;
+    });
+  }
+  /* ---------------- início ---------------- */
+  /* Usa a MESMA conexão que o sistema já abriu (mesma sessão de login). */
+  function findClient() { return window.__crasSupabase || null; }
+  var bootTries = 0, profileLoaded = false;
+  function boot() {
+    if (!sb) sb = findClient();
+    if (!window.__crasEncaixeStarted && (sb || accessToken())) {
+      window.__crasEncaixeStarted = true;
+      window.__crasEncaixeReady = true;
+      try { window.dispatchEvent(new CustomEvent('cras-encaixe-ok')); } catch (e) {}
+      if (sb && sb.auth && typeof sb.auth.onAuthStateChange === 'function') {
+        try {
+          sb.auth.onAuthStateChange(function (_evt, session) {
+            authUser = (session && session.user) || null;
+            loadProfile().then(function () { profileLoaded = !!authUser; refreshCounter(); }).catch(function () {});
+          });
+        } catch (e) {}
+      }
+    }
+    if (!profileLoaded && accessToken()) {
+      loadProfile().then(function () {
+        if (authUser) { profileLoaded = true; refreshCounter(); }
+      }).catch(function () {});
+    }
+    try { syncButton(); } catch (e) {} try { syncConfig(); } catch (e) {}
+    if (!profileLoaded && bootTries++ < 60) setTimeout(boot, 500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  watchNavigation();
+  watchDom();
+  setInterval(function () { if (!window.__crasEncaixeStarted && (sb || accessToken())) { bootTries = 0; boot(); } if (currentRoute()) refreshCounter(); }, 60000);
+  ['focus', 'visibilitychange'].forEach(function (ev) {
+    try { window.addEventListener(ev, function () { if (!profileLoaded) boot(); if (currentRoute()) refreshCounter(); }); } catch (e) {}
+  });
+})();
+
+    </script>
+    <script>
+/* CRAS Delfinópolis — Fotos de perfil (avatares)
+   Módulo complementar: abre a janela "Escolha sua Foto" ao clicar no rodapé do menu
+   (onde aparece o nome do usuário) e guarda a escolha na coluna avatar_url do perfil.
+*/
+(function () {
+  'use strict';
+  if (window.__crasAvatarLoaded) return;
+  window.__crasAvatarLoaded = true;
+
+  var CSS_ID = 'crx-av-styles';
+  var css = '.crx-av-ov{position:fixed;inset:0;z-index:2147483400;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:14px}'
+    + '.crx-av-modal{width:min(600px,calc(100vw - 28px));max-height:min(640px,calc(100vh - 28px));display:flex;flex-direction:column;background:#fff;border-radius:18px;box-shadow:0 25px 80px rgba(0,0,0,.3);overflow:hidden;font-family:inherit;color:#1f2937}'
+    + '.crx-av-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 14px;border-bottom:1px solid #f1f5f9}'
+    + '.crx-av-head h3{margin:0;font-size:18px;font-weight:800;color:#1f2937;display:flex;align-items:center;gap:8px}'
+    + '.crx-av-x{border:0;background:#f1f5f9;color:#64748b;width:34px;height:34px;border-radius:9px;font-size:20px;line-height:1;cursor:pointer}'
+    + '.crx-av-body{padding:16px 20px;overflow:auto}'
+    + '.crx-av-top{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:16px}'
+    + '.crx-av-top span{font-size:11px;color:#94a3b8}'
+    + '.crx-av-lab{font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.5px;margin:0 0 8px}'
+    + '.crx-av-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:6px}'
+    + '.crx-av-item{position:relative;aspect-ratio:1/1;border-radius:9999px;overflow:hidden;padding:2px;border:2px solid transparent;background:#fff;cursor:pointer;transition:.15s}'
+    + '.crx-av-item:hover{border-color:#a7f3d0;transform:translateY(-1px)}'
+    + '.crx-av-item.sel{border-color:#059669;box-shadow:0 0 0 3px #a7f3d0}'
+    + '.crx-av-item img{width:100%;height:100%;object-fit:contain;border-radius:9999px;display:block;background:#fff}'
+    + '.crx-av-item .ok{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,150,105,.35);color:#fff;font-weight:900;font-size:20px}'
+    + '.crx-av-linkrow{display:flex;gap:8px}'
+    + '.crx-av-linkrow input{flex:1;min-width:0;padding:11px 12px;border:2px solid #e2e8f0;border-radius:11px;font-size:13px;background:#f8fafc;outline:none}'
+    + '.crx-av-linkrow input:focus{border-color:#10b981;background:#fff}'
+    + '.crx-av-file{display:inline-flex;align-items:center;gap:6px;padding:11px 12px;border-radius:11px;background:#ecfdf5;border:2px solid #a7f3d0;color:#047857;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}'
+    + '.crx-av-foot{display:flex;align-items:center;gap:10px;padding:14px 20px;border-top:1px solid #f1f5f9;background:#fff}'
+    + '.crx-av-b{border:0;border-radius:11px;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer}'
+    + '.crx-av-b.rm{background:#fef2f2;color:#be123c;border:1px solid #fecdd3}'
+    + '.crx-av-b.no{background:#fff;color:#475569;border:1px solid #cbd5e1}'
+    + '.crx-av-b.ok{background:#059669;color:#fff;box-shadow:0 4px 12px rgba(5,150,105,.25)}'
+    + '.crx-av-b:disabled{opacity:.55;cursor:not-allowed}'
+    + '@media(max-width:420px){.crx-av-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}';
+  function addCss() {
+    if (document.getElementById(CSS_ID)) return;
+    var st = document.createElement('style');
+    st.id = CSS_ID; st.textContent = css; document.head.appendChild(st);
+  }
+
+  var sb = null, profile = null;
+
+  /* -------- avatares prontos (embutidos) -------- */
+  /* avatares prontos */
+  const lc="preset:";const Jd_fem=new Set(["02","04","06","07","09","11","14","16","18","20","21","23"]);const Yf=Array.from({length:24},(a,e)=>{const t=String(e+1).padStart(2,"0");return{id:`${lc}${t}`,src:`/avatares/avatar-${t}.png`,g:Jd_fem.has(t)?"f":"m"}});function Kd_gen(a){if(!a)return null;let e=(""+a).trim().split(/\s+/)[0].toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");if(!e)return null;const F=new Set(["ana","beatriz","isabel","raquel","rute","ruth","ester","esther","miriam","ines","ingrid","eloa","agatha","yasmin","carmen","sol","liz","mel","lais","pietra","heloa","abigail","estela","iris","pilar","flor","nair","mercedes","lourdes","karen","caren"]),W=new Set(["jose","andre","felipe","guilherme","henrique","vicente","wallace","nicolas","lazaro","luca","elias","tobias","dinis","jonas","moises","isaias","noe","juca","jorge","jaime","cesar","heitor","ruy","levi","davi","kaua","enzo"]);if(W.has(e))return"m";if(F.has(e))return"f";if(e.endsWith("a"))return"f";if(e.endsWith("o"))return"m";if(/[lrznms]$/.test(e))return"m";return null}
+function Jf(a){return a?a.startsWith(lc)?`/avatares/avatar-${a.slice(lc.length)}.png`:a:null}
+function Kd_fix(nome,url){if(!url||typeof url!="string"||!url.startsWith(lc))return url;const nn=url.slice(lc.length),g=Kd_gen(nome);if(!g)return url;const isFem=Jd_fem.has(nn);if(g==="f"&&isFem||g==="m"&&!isFem)return url;const fem=["02","04","06","07","09","11","14","16","18","20","21","23"],male=["01","03","05","08","10","12","13","15","17","19","22","24"],pool=g==="f"?fem:male,s=""+(nome||"");let h=0;for(let k=0;k<s.length;k++)h=(h*31+s.charCodeAt(k))>>>0;return lc+pool[h%pool.length]}
+function Pm(a){if(!a)return"U";const e=a.trim().split(/\s+/).filter(Boolean);return e.length===0?"U":e.length===1?e[0][0].toUpperCase():(e[0][0]+e[e.length-1][0]).toUpperCase()}
+
+  /* -------- ligação com o sistema -------- */
+  function findClient() {
+    return window.__crasSupabase || null;
+  }
+  function readProfile() {
+    if (!sb || !sb.auth || typeof sb.auth.getUser !== 'function') return Promise.resolve(null);
+    return sb.auth.getUser().then(function (r) {
+      var u = r && r.data && r.data.user;
+      if (!u) return null;
+      return sb.from('profiles').select('id,nome,perfil,avatar_url').eq('id', u.id).maybeSingle()
+        .then(function (p) { profile = (p && p.data) || null; return profile; });
+    });
+  }
+
+  /* -------- janela -------- */
+  var ov = null;
+  function close() { if (ov && ov.parentNode) ov.parentNode.removeChild(ov); ov = null; }
+  function open() {
+    addCss();
+    readProfile().then(function (p) { if (!p) return; draw(p); }).catch(function () { draw(null); });
+  }
+  function initials(nome) {
+    if (!nome) return 'U';
+    var w = nome.trim().split(/\s+/).filter(Boolean);
+    if (!w.length) return 'U';
+    if (w.length === 1) return w[0].charAt(0).toUpperCase();
+    return (w[0].charAt(0) + w[w.length - 1].charAt(0)).toUpperCase();
+  }
+  function previewBox(name, url, size) {
+    var shown = Jf(Kd_fix(name, url));
+    var d = document.createElement('div');
+    d.style.cssText = 'width:' + size + 'px;height:' + size + 'px;border-radius:9999px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#059669,#0f766e);color:#fff;font-weight:800;font-size:' + Math.round(size * 0.38) + 'px';
+    if (shown) {
+      var img = document.createElement('img');
+      img.src = shown; img.alt = name || 'Usuario';
+      img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;background:#fff';
+      img.onerror = function () { d.removeChild(img); d.textContent = initials(name); };
+      d.appendChild(img);
+    } else { d.textContent = initials(name); }
+    return d;
+  }
+  function draw(p) {
+    close();
+    var nome = (p && p.nome) || '';
+    var saved = (p && p.avatar_url) || '';
+    var guess = Kd_gen(nome);
+    var chosen = saved;
+    if (!chosen && /^preset:/.test(saved || '')) chosen = saved;
+    if (!chosen) {
+      var sug = guess ? Yf.filter(function (x) { return x.g === guess; })[0] : null;
+      chosen = sug ? sug.id : '';
+    }
+
+    ov = document.createElement('div');
+    ov.className = 'crx-av-ov';
+    var box = document.createElement('div');
+    box.className = 'crx-av-modal';
+
+    /* cabeçalho */
+    var head = document.createElement('div');
+    head.className = 'crx-av-head';
+    var t = document.createElement('h3');
+    t.textContent = 'Escolha sua Foto';
+    var x = document.createElement('button');
+    x.type = 'button'; x.className = 'crx-av-x'; x.innerHTML = '&times;';
+    x.addEventListener('click', close);
+    head.appendChild(t); head.appendChild(x);
+
+    /* corpo */
+    var body = document.createElement('div');
+    body.className = 'crx-av-body';
+    var top = document.createElement('div');
+    top.className = 'crx-av-top';
+    var prevWrap = document.createElement('div');
+    top.appendChild(prevWrap);
+    var cap = document.createElement('span'); cap.textContent = 'Pré-visualização'; top.appendChild(cap);
+    body.appendChild(top);
+
+    var lab = document.createElement('p');
+    lab.className = 'crx-av-lab';
+    lab.textContent = 'Avatares prontos (sugeridos pelo nome vêm primeiro):';
+    body.appendChild(lab);
+
+    var grid = document.createElement('div');
+    grid.className = 'crx-av-grid';
+    body.appendChild(grid);
+
+    var list = Yf.slice().sort(function (A, B) {
+      if (!guess) return 0;
+      return (A.g === guess ? 0 : 1) - (B.g === guess ? 0 : 1);
+    });
+
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.placeholder = 'Colar link de imagem (https://...)';
+
+    function sync() {
+      while (prevWrap.firstChild) prevWrap.removeChild(prevWrap.firstChild);
+      prevWrap.appendChild(previewBox(nome, chosen, 88));
+      if (input) {
+        var isLink = /^(https?:|data:)/i.test(chosen || '');
+        input.value = isLink ? chosen : '';
+      }
+      var items = grid.children;
+      for (var i = 0; i < items.length; i++) {
+        var on = items[i].getAttribute('data-id') === chosen;
+        items[i].className = 'crx-av-item' + (on ? ' sel' : '');
+        var tick = items[i].querySelector('.ok');
+        if (on && !tick) { var s = document.createElement('span'); s.className = 'ok'; s.textContent = '✓'; items[i].appendChild(s); }
+        if (!on && tick) items[i].removeChild(tick);
+      }
+    }
+    list.forEach(function (a) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'crx-av-item'; b.setAttribute('data-id', a.id);
+      b.title = 'Avatar ' + a.id.slice(7);
+      var im = document.createElement('img');
+      im.src = a.src; im.alt = '';
+      im.onerror = function () { b.style.background = '#f1f5f9'; };
+      b.appendChild(im);
+      b.addEventListener('click', function () { chosen = a.id; sync(); });
+      grid.appendChild(b);
+    });
+
+    var lab2 = document.createElement('p');
+    lab2.className = 'crx-av-lab';
+    lab2.style.marginTop = '16px';
+    lab2.textContent = 'Ou use o link de uma imagem sua:';
+    body.appendChild(lab2);
+
+    var row = document.createElement('div');
+    row.className = 'crx-av-linkrow';
+    input.addEventListener('input', function () { chosen = input.value.trim(); sync(); });
+    row.appendChild(input);
+
+    var lbl = document.createElement('label');
+    lbl.className = 'crx-av-file';
+    lbl.appendChild(document.createTextNode('Arquivo'));
+    var file = document.createElement('input');
+    file.type = 'file'; file.accept = 'image/*'; file.style.display = 'none';
+    file.addEventListener('change', function () {
+      var f = file.files && file.files[0];
+      if (!f) return;
+      var fr = new FileReader();
+      fr.onload = function () { chosen = String(fr.result || ''); sync(); };
+      fr.readAsDataURL(f);
+    });
+    lbl.appendChild(file);
+    row.appendChild(lbl);
+    body.appendChild(row);
+
+    /* rodapé */
+    var foot = document.createElement('div');
+    foot.className = 'crx-av-foot';
+    var rm = document.createElement('button');
+    rm.type = 'button'; rm.className = 'crx-av-b rm'; rm.textContent = 'Remover foto';
+    rm.addEventListener('click', function () { save(null, rm); });
+    var spacer = document.createElement('div');
+    spacer.style.cssText = 'flex:1;display:flex;justify-content:flex-end;gap:8px';
+    var no = document.createElement('button');
+    no.type = 'button'; no.className = 'crx-av-b no'; no.textContent = 'Cancelar';
+    no.addEventListener('click', close);
+    var ok = document.createElement('button');
+    ok.type = 'button'; ok.className = 'crx-av-b ok'; ok.textContent = 'Salvar foto';
+    ok.addEventListener('click', function () {
+      if (!p) { close(); return; }
+      save(chosen ? Kd_fix(nome, chosen) : null, ok);
+    });
+    spacer.appendChild(no); spacer.appendChild(ok);
+    foot.appendChild(rm); foot.appendChild(spacer);
+
+    box.appendChild(head); box.appendChild(body); box.appendChild(foot);
+    ov.appendChild(box);
+    ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+    document.body.appendChild(ov);
+    sync();
+
+    function save(value, btnEl) {
+      if (!sb || !p) return;
+      var old = btnEl && btnEl.textContent;
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Salvando...'; }
+      sb.from('profiles').update({ avatar_url: value }).eq('id', p.id).then(function (r) {
+        if (r && r.error) throw r.error;
+        p.avatar_url = value;
+        try { window.dispatchEvent(new CustomEvent('cras-perfil-atualizado')); } catch (e) {}
+        var av = document.querySelector('.crx-av-btn');
+        if (av) av._refresh();
+        close();
+      }).catch(function (err) {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = old; }
+        alert('Não foi possível salvar a foto: ' + ((err && err.message) || 'verifique a conexão.'));
+      });
+    }
+  }
+
+  /* -------- botão no rodapé do menu -------- */
+  var chosenBtn = null;
+  function norm(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+  function findNameButton() {
+    if (!profile || !profile.nome) return null;
+    var target = norm(profile.nome);
+    var btns = document.querySelectorAll('button,a,div[role="button"]');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (b.closest && b.closest('.crx-av-btn')) continue;
+      if (b.children && b.children.length > 4) continue;
+      var nm = b.querySelector ? b.querySelector('.cras-perfil-nome') : null;
+      var txt = norm(nm ? nm.textContent : b.textContent);
+      if (!txt) continue;
+      if (txt === target || txt.indexOf(target + ' toque') === 0 || txt.indexOf(target + ' perfil') === 0) return b;
+    }
+    return null;
+  }
+  function decorate(btn) {
+    if (!btn || btn === chosenBtn) return;
+    if (btn.__crxAvDone) return;
+    btn.__crxAvDone = true;
+    chosenBtn = btn;
+    btn.classList.add('crx-av-btn');
+    btn.setAttribute('title', 'Meu perfil / Foto');
+    btn.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      open();
+    }, true);
+
+    var holder = document.createElement('span');
+    holder.style.cssText = 'display:inline-flex;align-items:center;border-radius:9999px;overflow:hidden;flex:none';
+    btn.insertBefore(holder, btn.firstChild);
+
+    function refresh() {
+      holder.innerHTML = '';
+      var url = Jf(Kd_fix(profile.nome, profile.avatar_url));
+      var size = 30;
+      var box = document.createElement('span');
+      box.style.cssText = 'width:' + size + 'px;height:' + size + 'px;border-radius:9999px;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#059669,#0f766e);color:#fff;font-weight:800;font-size:' + Math.round(size * 0.38) + 'px;flex:none';
+      if (url) {
+        var img = document.createElement('img');
+        img.src = url; img.alt = profile.nome || '';
+        img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;background:#fff';
+        img.onerror = function () { box.removeChild(img); box.textContent = initials(profile.nome); };
+        box.appendChild(img);
+      } else { box.textContent = initials(profile.nome); }
+      holder.appendChild(box);
+    }
+    btn._refresh = refresh;
+    refresh();
+  }
+  var avatarScanTimer=null, avatarProfilePending=false;
+  function scheduleAvatarScan(){if(avatarScanTimer)return;avatarScanTimer=setTimeout(function(){avatarScanTimer=null;try{scan();}catch(e){}},200);}
+  function scan() {
+    if (document.hidden || !findNameButton()) return;
+    if (!sb) { sb = findClient(); if (!sb) return; }
+    if (!profile) { if(avatarProfilePending)return;avatarProfilePending=true;readProfile().then(function(){avatarProfilePending=false;if(profile)scheduleAvatarScan();}).catch(function(){avatarProfilePending=false;}); return; }
+    var b = findNameButton();
+    if (b && !b.__crxAvDone) decorate(b);
+  }
+  function boot() {
+    addCss();
+    scan();
+    setInterval(function () { try { scan(); } catch (e) {} }, 2500);
+    try {
+      new MutationObserver(scheduleAvatarScan)
+        .observe(document.body || document.documentElement, { childList: true, subtree: true });
+    } catch (e) {}
+    window.addEventListener('cras-supabase-ready', function () { sb = findClient(); scan(); });
+    window.addEventListener('cras-perfil-atualizado', function () { try { if (chosenBtn && chosenBtn._refresh) chosenBtn._refresh(); } catch (e) {} });
+  }
+  window.__crasAvatarOpen = open;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
+    </script>
+    <script>
+/* CRAS Delfinópolis — Regra do dia exclusivo de Benefícios BPC (v178)
+   - Ao agendar um atendimento do tipo BPC, o dia passa a ser exclusivo desse serviço
+   - Nos demais tipos, o dia fica bloqueado (a exceção é o Encaixe)
+   - Aba "Benefícios BPC" em Configurações: liga/desliga a regra, escolhe o tipo e o limite por dia
+*/
+(function () {
+  'use strict';
+  if (window.__crasBpcLoaded) return;
+  window.__crasBpcLoaded = true;
+
+  var SB_URL = 'https://tizruuquhhpmykkjsmpn.supabase.co';
+  var SB_KEY = 'sb_publishable_l-COxHSUAoiOf7PMXAb3SQ_ZWZk1v1w';
+  var VERSION = 'v178';
+
+  var cfg = { enabled: true, limit: 4, tipoId: '' };
+  var tipos = null, tiposAt = 0;
+  var dayCache = {};
+  var activeTab = false, tick = null;
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function todayStr() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function brDate(iso) {
+    var p = String(iso || '').split('-');
+    if (p.length !== 3) return iso;
+    return p[2] + '/' + p[1] + '/' + p[0];
+  }
+  function norm(s) {
+    return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+  function isEncaixe(obs) { return /\[ENCAIXE\]/i.test(String(obs || '')); }
+  function isBpcName(n) { var t = norm(n); return t.indexOf('bpc') >= 0 || t.indexOf('beneficio') >= 0; }
+  function accessToken() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || !/-auth-token$/.test(k)) continue;
+        var raw = localStorage.getItem(k), o = null;
+        try { o = JSON.parse(raw); } catch (e) { o = null; }
+        if (o && o.access_token) return o.access_token;
+        if (o && o.currentSession && o.currentSession.access_token) return o.currentSession.access_token;
+      }
+    } catch (e) {}
+    return '';
+  }
+  function api(path, opt) {
+    opt = opt || {};
+    var h = { apikey: SB_KEY };
+    var tk = accessToken();
+    if (tk) h.Authorization = 'Bearer ' + tk;
+    if (opt.prefer) h.Prefer = opt.prefer;
+    if (opt.body !== undefined) h['Content-Type'] = 'application/json';
+    return fetch(SB_URL + path, {
+      method: opt.method || 'GET',
+      headers: h,
+      body: opt.body === undefined ? undefined : JSON.stringify(opt.body),
+      cache: 'no-store',
+      credentials: 'omit'
+    }).then(function (r) {
+      return r.text().then(function (txt) {
+        var data = null;
+        if (txt) { try { data = JSON.parse(txt); } catch (e) { data = txt; } }
+        if (!r.ok) {
+          var msg = (data && (data.message || data.hint || data.error_description)) || ('Falha de comunicação (' + r.status + ')');
+          var err = new Error(msg); err.status = r.status; throw err;
+        }
+        return data;
+      });
+    });
+  }
+
+  var css = ''
+    + '.crx-bpcn{margin-top:8px;border-radius:9px;padding:9px 11px;font-size:12px;font-weight:600;line-height:1.45;border:1px solid transparent}'
+    + '.crx-bpcn.info{background:#eff6ff;border-color:#c7dbf5;color:#1d4ed8}'
+    + '.crx-bpcn.warn{background:#fff7ed;border-color:#fed7aa;color:#9a3412}'
+    + '.crx-bpcn.ok{background:#f0fdf4;border-color:#bbf7d0;color:#166534}'
+    + '.crx-bpc-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:2147483600;background:#b91c1c;color:#fff;font-size:13px;font-weight:600;padding:13px 18px;border-radius:10px;box-shadow:0 12px 34px rgba(0,0,0,.28);max-width:min(92vw,620px);line-height:1.45}'
+    + '.crx-bpc-row{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid #eef2f7}'
+    + '.crx-bpc-row:last-of-type{border-bottom:0}'
+    + '.crx-bpc-row .lab{flex:1;min-width:0}.crx-bpc-row .lab b{display:block;font-size:14px;color:#334155;font-weight:600}'
+    + '.crx-bpc-row .lab small{display:block;font-size:12px;color:#94a3b8;margin-top:3px;line-height:1.45}'
+    + '.crx-bpc-row input[type=number]{width:84px;text-align:center;border:1px solid #d7dee7;border-radius:8px;padding:8px;font:inherit;font-size:14px}'
+    + '.crx-bpc-row select{border:1px solid #d7dee7;border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;max-width:100%;background:#fff}'
+    + '.crx-bpc-sw{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#334155;cursor:pointer}'
+    + '.crx-bpc-sw input{width:18px;height:18px;accent-color:#1a5276;cursor:pointer}'
+    + '.crx-bpc-save{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:9px;background:#1a5276;color:#fff;font-size:13px;font-weight:600;padding:9px 18px;cursor:pointer}'
+    + '.crx-bpc-save:disabled{opacity:.6;cursor:not-allowed}'
+    + '.crx-bpc-msg{font-size:12px;margin-top:10px;min-height:16px}'
+    + '.crx-bpc-on .cras-tabs-bar button.border-primary:not(#crx-bpc-tab){border-color:transparent!important;color:#6b7280!important}';
+  var st = document.createElement('style');
+  st.id = 'crx-bpc-styles'; st.textContent = css; document.head.appendChild(st);
+
+  function toast(msg) {
+    var old = document.getElementById('crx-bpc-toast');
+    if (old) old.parentNode.removeChild(old);
+    var t = document.createElement('div');
+    t.id = 'crx-bpc-toast'; t.className = 'crx-bpc-toast'; t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 7000);
+  }
+
+  function loadCfg() {
+    return api('/rest/v1/configuracoes?select=chave,valor&chave=in.(bpc_exclusivo,bpc_limite_dia,bpc_tipo_id)')
+      .then(function (rows) {
+        var map = {};
+        (rows || []).forEach(function (r) { map[r.chave] = r.valor; });
+        cfg.enabled = map.bpc_exclusivo !== '0';
+        var n = Number(map.bpc_limite_dia);
+        cfg.limit = n > 0 ? n : 4;
+        cfg.tipoId = map.bpc_tipo_id || '';
+        return cfg;
+      })
+      .catch(function () { return cfg; });
+  }
+
+  function loadTipos() {
+    if (tipos && (Date.now() - tiposAt) < 60000) return Promise.resolve(tipos);
+    return api('/rest/v1/tipos_atendimento?select=id,nome,ativo&order=nome').then(function (rows) {
+      tipos = (rows || []).filter(function (t) { return t.ativo !== false; });
+      tiposAt = Date.now();
+      return tipos;
+    }).catch(function () { return tipos || []; });
+  }
+
+  function bpcTipoId() {
+    if (!tipos) return '';
+    if (cfg.tipoId) {
+      for (var i = 0; i < tipos.length; i++) if (String(tipos[i].id) === String(cfg.tipoId)) return String(tipos[i].id);
+    }
+    for (var j = 0; j < tipos.length; j++) if (isBpcName(tipos[j].nome)) return String(tipos[j].id);
+    return '';
+  }
+
+  function dayInfo(date) {
+    var c = dayCache[date];
+    if (c && (Date.now() - c.at) < 20000) return Promise.resolve(c.data);
+    return Promise.all([
+      loadTipos(),
+      api('/rest/v1/atendimentos?select=tipo_id,status,observacoes&data=eq.' + encodeURIComponent(date))
+    ]).then(function (r) {
+      var rows = (r[1] || []), bpcId = bpcTipoId(), bpc = 0, others = 0;
+      rows.forEach(function (a) {
+        if (String(a.status || '') === 'cancelado') return;
+        if (isEncaixe(a.observacoes)) return;
+        if (bpcId && String(a.tipo_id) === bpcId) bpc++;
+        else others++;
+      });
+      var data = { bpc: bpc, others: others, exclusive: bpc > 0 };
+      dayCache[date] = { at: Date.now(), data: data };
+      return data;
+    }).catch(function () { return { bpc: 0, others: 0, exclusive: false }; });
+  }
+
+  function clearDay(date) { delete dayCache[date]; }
+
+  function blocked(msg) {
+    var body = { code: 'CRAS_BPC', message: msg, details: null, hint: null };
+    return new Response(JSON.stringify(body), { status: 409, headers: { 'Content-Type': 'application/json' } });
+  }
+
+  function check(payload) {
+    var date = String(payload.data || '').slice(0, 10);
+    if (!date || isEncaixe(payload.observacoes)) return Promise.resolve('');
+    if (!cfg.enabled) return Promise.resolve('');
+    return Promise.all([loadTipos(), dayInfo(date)]).then(function (r) {
+      var info = r[1];
+      var bpcId = bpcTipoId();
+      var isBpc = bpcId && String(payload.tipo_id) === bpcId;
+      if (info.exclusive && !isBpc) {
+        return 'O dia ' + brDate(date) + ' é exclusivo para Benefícios BPC. Nesse dia só é possível agendar BPC (a exceção é o Encaixe).';
+      }
+      if (isBpc && info.bpc >= cfg.limit) {
+        return 'Este dia já tem ' + info.bpc + ' de ' + cfg.limit + ' vagas de Benefícios BPC. Aumente o limite em Configurações ou escolha outro dia.';
+      }
+      return '';
+    });
+  }
+
+  var origFetch = window.fetch ? window.fetch.bind(window) : null;
+  if (origFetch) {
+    window.fetch = function (input, init) {
+      try {
+        var url = (typeof input === 'string') ? input : (input && input.url) || '';
+        var method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+        if (method === 'POST' && /\/rest\/v1\/atendimentos$/.test(url.split('?')[0]) && init && typeof init.body === 'string') {
+          var parsed = JSON.parse(init.body);
+          var p = Array.isArray(parsed) ? parsed[0] : parsed;
+          if (p && p.data && p.tipo_id) {
+            return check(p).then(function (msg) {
+              if (!msg) {
+                clearDay(String(p.data).slice(0, 10));
+                return origFetch(input, init);
+              }
+              toast(msg);
+              return blocked(msg);
+            });
+          }
+        }
+      } catch (e) {}
+      return origFetch(input, init);
+    };
+  }
+
+  function syncMsg() {
+    var d = scheduleDialog(); if (!d) return '';
+    var f = tipoField(d); if (!f || !cfg.enabled) return '';
+    var di = d.querySelector('input[type="date"]');
+    var date = (di && di.value) ? di.value : todayStr();
+    var c = dayCache[date];
+    if (!c || (Date.now() - c.at) > 20000) return '';
+    var info = c.data, bpcId = bpcTipoId(), v = String(f.sel.value || '');
+    var isBpc = !!(bpcId && v === bpcId);
+    if (info.exclusive && !isBpc) {
+      return 'O dia ' + brDate(date) + ' é exclusivo para Benefícios BPC. Nesse dia só é possível agendar BPC (a exceção é o Encaixe).';
+    }
+    if (isBpc && info.bpc >= cfg.limit) {
+      return 'Este dia já tem ' + info.bpc + ' de ' + cfg.limit + ' vagas de Benefícios BPC. Escolha outro dia ou aumente o limite em Configurações.';
+    }
+    return '';
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    var t = String(b.textContent || '').replace(/\s+/g, ' ').trim();
+    if (t !== 'Agendar' && t !== 'Finalizar e agendar') return;
+    if (!b.closest('[role="dialog"]')) return;
+    var m = syncMsg();
+    if (!m) return;
+    e.preventDefault(); e.stopPropagation();
+    toast(m);
+  }, true);
+
+  function scheduleDialog() {
+    var ds = document.querySelectorAll('[role="dialog"]'), i, d;
+    for (i = 0; i < ds.length; i++) {
+      d = ds[i];
+      if (!d.offsetParent) continue;
+      var t = String(d.textContent || '');
+      if (/Agendar Atendimento|Editar Atendimento/.test(t)) return d;
+    }
+    return null;
+  }
+
+  function tipoField(d) {
+    var labs = d.querySelectorAll('label'), i, host, sel;
+    for (i = 0; i < labs.length; i++) {
+      if (!/^Tipo de atendimento/i.test(String(labs[i].textContent || '').trim())) continue;
+      host = labs[i].parentElement;
+      sel = host && host.querySelector('select');
+      if (sel) return { host: host, sel: sel };
+    }
+    return null;
+  }
+
+  function paintNote(d, f, date, info) {
+    if (!f) return;
+    var note = d.querySelector('#crx-bpc-note');
+    if (!note) {
+      note = document.createElement('div');
+      note.id = 'crx-bpc-note';
+      f.host.parentNode.insertBefore(note, f.host.nextSibling);
+    }
+    var sel = f.sel;
+    var opt = sel.options[sel.selectedIndex];
+    var bpcId = bpcTipoId();
+    var isBpc = !!(opt && bpcId && String(opt.value) === bpcId);
+    var txt = '', cls = '';
+    if (!cfg.enabled) { note.className = 'crx-bpcn'; note.textContent = ''; note.style.display = 'none'; return; }
+
+    for (var i = 0; i < sel.options.length; i++) {
+      var o = sel.options[i];
+      if (!o.value) continue;
+      o.disabled = !!(info && info.exclusive && String(o.value) !== bpcId);
+    }
+
+    if (info && info.exclusive) {
+      if (isBpc) {
+        var free = cfg.limit - info.bpc;
+        txt = free > 0
+          ? 'Dia exclusivo de Benefícios BPC — ' + info.bpc + ' de ' + cfg.limit + ' vagas usadas.'
+          : 'Dia exclusivo de Benefícios BPC — limite de ' + cfg.limit + ' atendimento(s) atingido.';
+        cls = free > 0 ? 'ok' : 'warn';
+      } else {
+        txt = 'Este dia (' + brDate(date) + ') é exclusivo para Benefícios BPC. Escolha esse tipo ou registre um Encaixe.';
+        cls = 'warn';
+      }
+    } else if (isBpc) {
+      txt = 'Ao salvar, o dia ' + brDate(date) + ' ficará exclusivo para Benefícios BPC (até ' + cfg.limit + ' atendimentos). O Encaixe continua liberado.';
+      cls = 'info';
+    }
+
+    note.className = 'crx-bpcn ' + cls;
+    note.textContent = txt;
+    note.style.display = txt ? 'block' : 'none';
+  }
+
+  function syncDialog() {
+    var d = scheduleDialog();
+    if (!d) return;
+    var f = tipoField(d);
+    if (!f) return;
+    var di = d.querySelector('input[type="date"]');
+    var date = di && di.value ? di.value : todayStr();
+    if (f.sel.dataset.crxBpc !== '1') {
+      f.sel.dataset.crxBpc = '1';
+      f.sel.addEventListener('change', function () { syncDialogForce(); });
+    }
+    if (di && di.dataset.crxBpc !== '1') {
+      di.dataset.crxBpc = '1';
+      di.addEventListener('change', function () { syncDialogForce(); });
+    }
+    var key = date + '|' + f.sel.value;
+    if (d.dataset.crxKey === key) return;
+    d.dataset.crxKey = key;
+    Promise.all([loadCfg(), dayInfo(date)]).then(function (r) {
+      paintNote(d, f, date, r[1]);
+    });
+  }
+
+  function syncDialogForce() {
+    var d = scheduleDialog();
+    if (d) d.dataset.crxKey = '';
+    syncDialog();
+  }
+
+  function tabBar() {
+    var b = document.querySelector('.cras-tabs-bar');
+    return (b && b.offsetParent) ? b : null;
+  }
+
+  function contentHost() {
+    var bar = tabBar();
+    if (!bar) return null;
+    var kids = bar.parentElement.children, i, found = false;
+    for (i = 0; i < kids.length; i++) {
+      if (kids[i] === bar) { found = true; continue; }
+      if (found && kids[i].id !== 'crx-bpc-panel') return kids[i];
+    }
+    return null;
+  }
+
+  function ensureTab() {
+    var bar = tabBar();
+    if (!bar) return null;
+    var btn = document.getElementById('crx-bpc-tab');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'crx-bpc-tab';
+      btn.className = 'flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 transition-colors';
+      btn.innerHTML = '<span>Benefícios BPC</span>';
+      btn.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        activate(true);
+      });
+      bar.appendChild(btn);
+    }
+    if (bar.dataset.crxBpc !== '1') {
+      bar.dataset.crxBpc = '1';
+      bar.addEventListener('click', function (e) {
+        var b = document.getElementById('crx-bpc-tab');
+        if (b && (e.target === b || b.contains(e.target))) return;
+        activate(false);
+      }, true);
+    }
+    return btn;
+  }
+
+  function buildPanel() {
+    var p = document.createElement('div');
+    p.id = 'crx-bpc-panel';
+    p.className = 'card p-6 p-5';
+    p.innerHTML = ''
+      + '<div class="flex items-center gap-2 mb-1">'
+      + '  <span style="display:inline-flex;color:#1a5276"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"></path><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"></path><path d="M18 12a2 2 0 0 0 0 4h4v-4z"></path></svg></span>'
+      + '  <h3 class="font-semibold text-gray-700">Benefícios BPC — dia exclusivo</h3>'
+      + '</div>'
+      + '<p class="text-xs text-gray-400 mb-3">Quando um atendimento de Benefícios BPC é agendado, o dia fica reservado para esse serviço: o sistema não deixa agendar outros tipos na mesma data. A única exceção é o Encaixe.</p>'
+      + '<div class="crx-bpc-row">'
+      + '  <div class="lab"><b>Dia exclusivo para BPC</b><small>Se desligado, o sistema volta a aceitar qualquer tipo em qualquer dia.</small></div>'
+      + '  <label class="crx-bpc-sw"><input type="checkbox" id="crx-bpc-on" checked> Ativo</label>'
+      + '</div>'
+      + '<div class="crx-bpc-row">'
+      + '  <div class="lab"><b>Tipo de atendimento</b><small>Qual tipo da lista representa o Benefícios BPC.</small></div>'
+      + '  <select id="crx-bpc-tipo"></select>'
+      + '</div>'
+      + '<div class="crx-bpc-row">'
+      + '  <div class="lab"><b>Atendimentos por dia exclusivo</b><small>Quantos Benefícios BPC cabem no dia reservado (1 a 99).</small></div>'
+      + '  <input type="number" id="crx-bpc-limit" min="1" max="99" step="1" value="4">'
+      + '</div>'
+      + '<div class="flex items-center justify-between gap-3 mt-4" style="flex-wrap:wrap">'
+      + '  <span class="text-xs text-gray-400">Vale para todos os profissionais e para a Agenda inteira.</span>'
+      + '  <button type="button" class="crx-bpc-save" id="crx-bpc-save">Salvar</button>'
+      + '</div>'
+      + '<p class="crx-bpc-msg" id="crx-bpc-msg"></p>';
+    p.querySelector('#crx-bpc-save').addEventListener('click', saveCfg);
+    return p;
+  }
+
+  function fillPanel(p) {
+    var on = p.querySelector('#crx-bpc-on'), lim = p.querySelector('#crx-bpc-limit'), sel = p.querySelector('#crx-bpc-tipo');
+    on.checked = !!cfg.enabled;
+    lim.value = String(cfg.limit);
+    loadTipos().then(function (list) {
+      sel.innerHTML = '';
+      var auto = document.createElement('option');
+      auto.value = ''; auto.textContent = 'Detectar pelo nome (BPC)';
+      sel.appendChild(auto);
+      (list || []).forEach(function (t) {
+        var o = document.createElement('option');
+        o.value = String(t.id); o.textContent = t.nome;
+        sel.appendChild(o);
+      });
+      sel.value = cfg.tipoId || '';
+      var id = bpcTipoId();
+      var found = (list || []).filter(function (t) { return String(t.id) === id; })[0];
+      var msg = p.querySelector('#crx-bpc-msg');
+      if (id) { msg.style.color = '#15803d'; msg.textContent = 'Tipo reconhecido: ' + found.nome + '.'; }
+      else { msg.style.color = '#b45309'; msg.textContent = 'Nenhum tipo com "BPC" no nome. Cadastre o tipo em Tipos de Atendimento ou escolha na lista acima.'; }
+    });
+  }
+
+  function saveCfg() {
+    var p = document.getElementById('crx-bpc-panel');
+    if (!p) return;
+    var on = p.querySelector('#crx-bpc-on').checked;
+    var lim = Number(p.querySelector('#crx-bpc-limit').value);
+    var sel = p.querySelector('#crx-bpc-tipo').value;
+    var msg = p.querySelector('#crx-bpc-msg');
+    if (!Number.isInteger(lim) || lim < 1 || lim > 99) {
+      msg.style.color = '#b91c1c'; msg.textContent = 'Informe um número inteiro de 1 a 99.';
+      return;
+    }
+    var btn = p.querySelector('#crx-bpc-save'); btn.disabled = true;
+    api('/rest/v1/configuracoes?on_conflict=chave', {
+      method: 'POST',
+      prefer: 'resolution=merge-duplicates,return=minimal',
+      body: [
+        { chave: 'bpc_exclusivo', valor: on ? '1' : '0' },
+        { chave: 'bpc_limite_dia', valor: String(lim) },
+        { chave: 'bpc_tipo_id', valor: sel || '' }
+      ]
+    }).then(function () {
+      cfg.enabled = on; cfg.limit = lim; cfg.tipoId = sel;
+      dayCache = {};
+      msg.style.color = '#15803d';
+      msg.textContent = 'Salvo. ' + (on ? 'Dia exclusivo ativo, ' + lim + ' BPC por dia.' : 'Regra desligada — qualquer tipo pode ser agendado.');
+      toast('Configuração de Benefícios BPC salva.');
+    }).catch(function (e) {
+      msg.style.color = '#b91c1c';
+      msg.textContent = 'Não foi possível salvar: ' + (e.message || e);
+    }).then(function () { btn.disabled = false; });
+  }
+
+  function activate(on) {
+    var bar = tabBar();
+    if (!bar) return;
+    var host = contentHost();
+    var old = document.getElementById('crx-bpc-panel');
+    activeTab = on;
+    if (on) {
+      if (host) host.style.display = 'none';
+      document.body.classList.add('crx-bpc-on');
+      var btn = document.getElementById('crx-bpc-tab');
+      if (btn) btn.className = 'flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium border-b-2 border-primary text-primary transition-colors';
+      if (!old) {
+        var p = buildPanel();
+        if (host && host.parentNode) host.parentNode.insertBefore(p, host.nextSibling);
+        else bar.parentElement.appendChild(p);
+        fillPanel(p);
+      }
+    } else {
+      if (host) host.style.display = '';
+      document.body.classList.remove('crx-bpc-on');
+      var b2 = document.getElementById('crx-bpc-tab');
+      if (b2) b2.className = 'flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 transition-colors';
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+    }
+  }
+
+  function syncTab() {
+    var onConfig = /\/configuracoes\/?$/i.test(String(location.pathname).split('?')[0]);
+    if (!onConfig) {
+      if (activeTab) activate(false);
+      activeTab = false;
+      return;
+    }
+    if (!tabBar()) return;
+    ensureTab();
+    if (activeTab) {
+      var host = contentHost();
+      if (host) host.style.display = 'none';
+      document.body.classList.add('crx-bpc-on');
+      if (!document.getElementById('crx-bpc-panel')) {
+        var p = buildPanel();
+        if (host && host.parentNode) host.parentNode.insertBefore(p, host.nextSibling);
+        else tabBar().parentElement.appendChild(p);
+        fillPanel(p);
+      }
+    }
+  }
+
+  function nudge() {
+    if (tick) return;
+    tick = setTimeout(function () {
+      tick = null;
+      try { syncDialog(); } catch (e) {}
+      try { syncTab(); } catch (e) {}
+    }, 220);
+  }
+
+  function boot() {
+    loadCfg();
+    loadTipos();
+    nudge();
+    var mo = new MutationObserver(function () { nudge(); });
+    mo.observe(document.body, { childList: true, subtree: true });
+    setInterval(function () { try { syncTab(); } catch (e) {} }, 1500);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  window.CRAS_BPC = { version: VERSION, check: check, cfg: function () { return cfg; } };
+})();
+
+</script>
+  <!-- CRAS Delfinopolis - Avisos de mensagens do Chat (v178) -->
+<script src="/assets/chat-v178.js"></script>
+<script src="/sistema/redesign.js"></script></body>
+</html>

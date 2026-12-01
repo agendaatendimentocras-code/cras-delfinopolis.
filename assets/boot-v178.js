@@ -1,5 +1,10 @@
 
     (function(){
+      // The packaged app uses root-based browser routes. Its embedded entry
+      // must start on a known route rather than /sistema/index.html.
+      if(window.location.pathname==='/sistema/index.html'){
+        window.history.replaceState(window.history.state,'','/'+window.location.search+window.location.hash);
+      }
       var finished=false; var watchdog;
       var video=document.getElementById('cras-boot-video');
       if(video){video.muted=true;if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){video.autoplay=false;video.pause();video.removeAttribute('autoplay');}else{var play=video.play();if(play&&play.catch)play.catch(function(){});}}
