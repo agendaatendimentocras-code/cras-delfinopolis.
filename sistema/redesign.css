@@ -559,3 +559,15 @@ body{color:#253e57;background:#f1f6fc}
 @media(min-width:1450px){.cras-login .cras-story{padding-right:14%;padding-left:18%}.cras-login .cras-logo-art{max-width:460px}.cras-login .cras-logo-art>img{max-height:300px}}
 @media(max-width:1000px) and (min-width:681px){.cras-login{column-gap:12px}.cras-login:before{left:2%;right:49%;border-radius:24px}.cras-login .cras-story{padding:25px 8%}.cras-login .cras-access{width:calc(100% - 25px)!important;padding:28px!important;margin:0 20px 0 0}.cras-login .cras-story h1{font-size:34px}.cras-login .cras-logo-art{padding:16px 12px}.cras-login .cras-brand small{max-width:290px}}
 @media(max-width:680px){.cras-login{grid-template-columns:1fr;grid-template-rows:90px auto 1fr auto;gap:0}.cras-login:before{inset:95px 16px auto;height:455px;border-radius:25px}.cras-login .cras-brand{padding:0 22px}.cras-login .cras-brand strong{font-size:18px}.cras-login .cras-brand small{font-size:12px;max-width:240px}.cras-login .cras-story{padding:30px 37px;grid-row:2}.cras-login .cras-logo-art{display:block;max-width:300px;margin-bottom:22px;padding:15px}.cras-login .cras-logo-art>img{max-height:175px}.cras-login .cras-logo-caption{font-size:12px;padding-top:10px;margin-top:10px}.cras-login .cras-eyebrow{font-size:12px;letter-spacing:.06em;margin-bottom:12px}.cras-login .cras-story h1{font-size:30px;letter-spacing:-1px}.cras-login .cras-story h1 br{display:none}.cras-login .cras-story>p{display:block;font-size:14px;margin-top:12px}.cras-login .cras-story-bottom{display:none}.cras-login .cras-access{grid-row:3;max-width:430px!important;width:calc(100% - 32px)!important;padding:28px 24px!important;margin:0 auto 28px;border-radius:22px}.cras-login .cras-login-footer{grid-row:4;margin:0 22px;padding:21px 0;text-align:center;line-height:1.6}.cras-login .cras-access h2{font-size:27px}}
+
+/* v182: only the requested brand placement. */
+.cras-reference-nav.cras-sidebar>div:first-child>div:has(>h1){display:none!important}
+.cras-reference-nav.cras-sidebar>div:first-child{justify-content:space-between}
+.cras-reference-shell .cras-unit-text{display:flex;flex-direction:column;gap:2px;line-height:1.25}
+.cras-reference-shell .cras-unit-text strong{font-weight:600;font-size:14px}
+.cras-reference-shell .cras-unit-text small{font-size:12px;font-weight:400}
+
+/* v183: enlarge only the sidebar logo, using the space released by the removed text. */
+.cras-reference-nav.cras-sidebar:not(.w-16)>div:first-child{padding:8px 14px!important}
+.cras-reference-nav.cras-sidebar:not(.w-16)>div:first-child>div:first-child{width:auto!important;max-width:none!important;height:77px!important;padding:0!important;flex:1 1 0;min-width:0}
+.cras-reference-nav.cras-sidebar:not(.w-16)>div:first-child img.cras-logo-top{width:auto!important;height:77px!important;max-height:77px!important;max-width:100%!important;object-fit:contain}

@@ -23,11 +23,11 @@ html,body{margin:0}#app-splash{position:fixed;inset:0;z-index:99999;background:#
 @media(max-height:620px){#app-splash .cras-boot-card{will-change:opacity;width:min(510px,100%)}#app-splash video{max-height:60vh}#app-splash .boot-state{padding-bottom:12px}}
 @media(prefers-reduced-motion:reduce){.splash-fill{transition:none}}
 </style>
-    <script type="module" crossorigin src="/assets/index.js?v=v181"></script>
+    <script type="module" crossorigin src="/assets/index.js?v=v183"></script>
     <link rel="modulepreload" crossorigin href="/assets/vendor.js">
     <link rel="modulepreload" crossorigin href="/assets/supabase.js">
-    <link rel="stylesheet" crossorigin href="/assets/index.css?v=v181">
-  <link rel="stylesheet" href="/sistema/redesign.css"></head>
+    <link rel="stylesheet" crossorigin href="/assets/index.css?v=v183">
+  <link rel="stylesheet" href="/sistema/redesign.css?v=v183"></head>
   <body>
     <!-- Abertura única v178: animação oficial adaptada, sem espera mínima. -->
     <div id="app-splash" role="status" aria-live="polite">
@@ -1070,7 +1070,7 @@ html,body{margin:0}#app-splash{position:fixed;inset:0;z-index:99999;background:#
     modal.querySelector('#crx-savelimit').addEventListener('click', saveLimit);
     var ver = document.createElement('span');
     ver.className = 'crx-ver';
-    ver.textContent = 'Encaixe v181';
+    ver.textContent = 'Encaixe v183';
     ver.style.cssText = 'font-size:10px;color:#94a3b8;font-weight:700;margin-right:8px;letter-spacing:.3px';
     modal.querySelector('#crx-admin').appendChild(ver);
     applyProfile();
@@ -2169,5 +2169,5 @@ function Pm(a){if(!a)return"U";const e=a.trim().split(/\s+/).filter(Boolean);ret
 </script>
   <!-- CRAS Delfinopolis - Avisos de mensagens do Chat (v178) -->
 <script src="/assets/chat-v178.js"></script>
-<script src="/sistema/redesign.js"></script></body>
+<script src="/sistema/redesign.js?v=v183"></script></body>
 </html>
