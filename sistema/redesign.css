@@ -571,3 +571,29 @@ body{color:#253e57;background:#f1f6fc}
 .cras-reference-nav.cras-sidebar:not(.w-16)>div:first-child{padding:8px 14px!important}
 .cras-reference-nav.cras-sidebar:not(.w-16)>div:first-child>div:first-child{width:auto!important;max-width:none!important;height:77px!important;padding:0!important;flex:1 1 0;min-width:0}
 .cras-reference-nav.cras-sidebar:not(.w-16)>div:first-child img.cras-logo-top{width:auto!important;height:77px!important;max-height:77px!important;max-width:100%!important;object-fit:contain}
+
+/* v184: transparent brand icons and a more welcoming dashboard greeting. */
+.cras-login .cras-brand{gap:10px}
+.cras-login .cras-brand-symbol{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;width:70px;height:70px}
+.cras-login .cras-brand-symbol img{filter:none}
+.cras-reference-shell .cras-unit{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0;color:#244f78;gap:10px}
+.cras-reference-shell .cras-unit-icon{display:block;width:52px;height:52px;object-fit:contain;background:transparent;flex-shrink:0}
+.cras-reference-shell .cras-unit-text strong{font-size:17px;line-height:1.3}
+.cras-reference-shell .cras-unit-text small{font-size:14px;line-height:1.4}
+.cras-reference-shell .cras-dashboard-layout>.cras-page-heading{background:linear-gradient(110deg,#eff7ff 0%,#f8fbff 57%,#e7f2ff 100%);border-color:#cbdff2;border-left:4px solid #4c8abe;gap:24px;position:relative}
+.cras-welcome-art{position:relative;width:138px;height:108px;flex:0 0 138px;display:grid;place-items:center;isolation:isolate}
+.cras-welcome-art:before{content:"";position:absolute;width:104px;height:104px;border:1px solid #bedbf4;border-radius:50%;background:#ffffff85;z-index:-1;box-shadow:0 0 0 12px #ffffff60,0 0 0 24px #ffffff30}
+.cras-welcome-art img{display:block;width:108px;height:108px;object-fit:contain;filter:drop-shadow(0 5px 7px #31699a15)}
+@media(max-width:1000px) and (min-width:768px){.cras-welcome-art{width:94px;flex-basis:94px}.cras-welcome-art img{width:90px;height:90px}.cras-reference-shell .cras-dashboard-layout>.cras-page-heading{gap:16px}}
+@media(max-width:767px){.cras-welcome-art{position:relative;right:auto;top:auto;width:100%;height:65px;opacity:1;flex-basis:100%}.cras-welcome-art img{width:65px;height:65px}.cras-welcome-art:before{width:58px;height:58px;box-shadow:0 0 0 7px #ffffff60}.cras-reference-shell .cras-dashboard-layout>.cras-page-heading>div:first-child{padding-right:0}.cras-reference-shell .cras-dashboard-layout>.cras-page-heading{gap:18px}}
+@media(max-width:680px){.cras-login .cras-brand-symbol{width:62px;height:62px}.cras-login .cras-brand{gap:8px}}
+
+/* v185: use the exact welcome-card artwork supplied by the user. */
+.cras-reference-shell .cras-dashboard-layout>.cras-page-heading{background:transparent url('/sistema/quadro-ola-referencia.png') center/100% 100% no-repeat;border:0!important;border-radius:0;box-shadow:none;min-height:150px;padding:24px 30px 30px 75px!important;gap:20px}
+.cras-reference-shell .cras-dashboard-layout>.cras-page-heading:after{display:none}
+.cras-welcome-art{display:none!important}
+.cras-reference-shell .cras-dashboard-layout>.cras-page-heading h1{color:#103b69!important}
+.cras-reference-shell .cras-dashboard-layout>.cras-page-heading p{color:#244f75!important}
+@media(max-width:767px){.cras-reference-shell .cras-dashboard-layout>.cras-page-heading{padding:25px 23px 30px 46px!important;min-height:215px}.cras-dashboard-agenda-action{background:#195fa1}}
+
+
