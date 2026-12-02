@@ -23,25 +23,23 @@ html,body{margin:0}#app-splash{position:fixed;inset:0;z-index:99999;background:#
 @media(max-height:620px){#app-splash .cras-boot-card{will-change:opacity;width:min(510px,100%)}#app-splash video{max-height:60vh}#app-splash .boot-state{padding-bottom:12px}}
 @media(prefers-reduced-motion:reduce){.splash-fill{transition:none}}
 </style>
-    <script type="module" crossorigin src="/assets/index.js?v=v186"></script>
+    <script type="module" crossorigin src="/assets/index.js?v=v189"></script>
     <link rel="modulepreload" crossorigin href="/assets/vendor.js">
     <link rel="modulepreload" crossorigin href="/assets/supabase.js">
-    <link rel="stylesheet" crossorigin href="/assets/index.css?v=v186">
-  <link rel="stylesheet" href="/sistema/redesign.css?v=v186"></head>
+    <link rel="stylesheet" crossorigin href="/assets/index.css?v=v189">
+  <link rel="stylesheet" href="/sistema/redesign.css?v=v189"></head>
   <body>
     <!-- Abertura única v178: animação oficial adaptada, sem espera mínima. -->
-    <div id="app-splash" role="status" aria-live="polite">
-      <div class="cras-boot-card">
-        <video id="cras-boot-video" autoplay muted playsinline preload="metadata" poster="/abertura-cras-v178.png" aria-label="Abertura oficial do CRAS Delfinópolis"><source src="/abertura-cras-v178.webm" type="video/webm"><source src="/abertura-cras-v178.mp4" type="video/mp4"></video>
-        <div class="boot-state"><p id="splash-status">Iniciando o sistema…</p>
-          <div class="splash-track"><div class="splash-fill" id="splash-fill"></div></div><span id="splash-pct">0%</span>
-          <div id="splash-error" hidden><p id="splash-error-msg"></p><button id="splash-retry" type="button">Tentar novamente</button></div>
-          <small class="boot-caption">Acesso liberado assim que o sistema estiver pronto.</small>
-        </div>
+    <div id="app-splash" class="cras-start-v189" role="status" aria-live="polite">
+      <header class="start-institution"><div class="start-brand"><img src="/logo-cras-oficial.png" alt="Logo CRAS Delfinópolis" width="52" height="52"><div><strong>CRAS Delfinópolis · Casa da Família</strong><span>Sistema de Gestão e Atendimento Social</span></div></div><span class="start-state"><i aria-hidden="true"></i><span id="start-state-label">Preparando</span></span></header>
+      <div class="cras-boot-card"><div class="start-title"><h1>Cuidar de pessoas. <em>Fortalecer vínculos.</em></h1><p>Aguarde alguns instantes enquanto preparamos sua estação de atendimento.</p></div>
+        <div class="start-film"><video id="cras-boot-video" autoplay muted playsinline preload="metadata" poster="/sistema/abertura-cras-poster.jpg" aria-label="Abertura enviada do CRAS Delfinópolis"><source src="/sistema/abertura-cras.mp4" type="video/mp4"></video><button id="start-toggle" type="button" aria-label="Pausar vídeo de abertura">Ⅱ</button></div>
+        <div class="boot-state"><div class="start-progress-label"><p id="splash-status">Preparando seu espaço de trabalho…</p><span id="splash-pct">0%</span></div><div class="splash-track" role="progressbar" aria-label="Carregamento do sistema" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="splash-fill" id="splash-fill"></div></div><div id="splash-error" hidden><p id="splash-error-msg" role="alert"></p><button id="splash-retry" type="button">Tentar novamente</button></div><small class="boot-caption">O acesso será liberado assim que o sistema estiver pronto.</small></div>
       </div>
+      <footer class="start-footer"><span><img src="/brasao-delfinopolis.png" alt="Brasão de Delfinópolis" width="34" height="40">Prefeitura Municipal de Delfinópolis · Minas Gerais</span><span>Secretaria Municipal de Assistência Social</span></footer>
     </div>
     <div id="root"></div>
-    <script src="/assets/boot-v178.js"></script>
+    <script src="/assets/boot-v187.js?v=v189"></script>
 
     <!-- ===== CALENDÁRIO DO CRAS (melhoria v148) =====
          Não troca nada do sistema: só melhora os campos de data que já existem.
@@ -1070,7 +1068,7 @@ html,body{margin:0}#app-splash{position:fixed;inset:0;z-index:99999;background:#
     modal.querySelector('#crx-savelimit').addEventListener('click', saveLimit);
     var ver = document.createElement('span');
     ver.className = 'crx-ver';
-    ver.textContent = 'Encaixe v186';
+    ver.textContent = 'Encaixe v189';
     ver.style.cssText = 'font-size:10px;color:#94a3b8;font-weight:700;margin-right:8px;letter-spacing:.3px';
     modal.querySelector('#crx-admin').appendChild(ver);
     applyProfile();
@@ -2168,6 +2166,6 @@ function Pm(a){if(!a)return"U";const e=a.trim().split(/\s+/).filter(Boolean);ret
 
 </script>
   <!-- CRAS Delfinopolis - Avisos de mensagens do Chat (v178) -->
-<script src="/assets/chat-v185.js?v=v186"></script>
-<script src="/sistema/redesign.js?v=v186"></script></body>
+<script src="/assets/chat-v185.js?v=v189"></script>
+<script src="/sistema/redesign.js?v=v189"></script></body>
 </html>

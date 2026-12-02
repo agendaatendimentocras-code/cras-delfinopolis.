@@ -530,19 +530,83 @@ body{color:#253e57;background:#f1f6fc}
 @media(max-width:1200px){.cras-reference-shell .cras-dashboard-layout{grid-template-columns:minmax(0,1fr)}.cras-reference-shell .cras-dashboard-layout>.cras-today-card{grid-column:1!important;grid-row:auto!important}.cras-reference-shell .cras-dashboard-layout>.cras-presence-card,.cras-reference-shell .cras-dashboard-layout>.cras-types-card,.cras-reference-shell .cras-dashboard-layout>.cras-alerts-card{grid-column:1!important}.cras-reference-shell .cras-day-list>div.flex{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:767px){.cras-reference-shell .cras-dashboard-layout .cras-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}.cras-reference-shell .cras-metrics>.card>div{flex-direction:column!important}.cras-reference-shell .cras-dashboard-layout>.cras-page-heading{padding:20px!important}.cras-dashboard-agenda-action{width:100%;margin:0}.cras-profile-layout{grid-template-columns:minmax(0,1fr)}.cras-profile-layout>[data-profile-section]{grid-column:1!important}.cras-profile-heading{padding:20px}.cras-reference-shell .cras-month-grid>div{min-height:105px!important}.cras-reference-shell .cras-month-grid{gap:3px!important}.cras-reference-shell .cras-day-list>div.flex{grid-template-columns:minmax(0,1fr)}.cras-reference-shell .cras-day-actions{gap:12px}.cras-reference-shell .cras-day-actions>div{width:100%}.cras-reference-shell .cras-day-actions button{flex:1}.cras-reference-shell .cras-agenda-page .cras-month-card.card{padding:12px!important}}
 
+/* A calm welcome surface, shared with the system's opening identity. */
+.cras-reference-shell .cras-dashboard-layout>.cras-page-heading.cras-welcome-banner{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:23px;min-height:164px;padding:30px 34px!important;background:linear-gradient(105deg,#fafdff 0%,#eaf4ff 62%,#ddecfc 100%)!important;border:1px solid #c9dff4!important;border-radius:20px!important;box-shadow:0 5px 20px #2a68a207!important}
+.cras-welcome-banner:before{content:"";position:absolute;inset:24px auto 24px 0;width:4px;border-radius:0 5px 5px 0;background:#3685c2;z-index:-1}
+.cras-reference-shell .cras-dashboard-layout>.cras-welcome-banner:after{content:"";display:block!important;position:absolute;width:320px;height:320px;border:1px solid #a6c8e94d;border-radius:50%;right:-95px;top:-180px;z-index:-1;box-shadow:0 0 0 35px #ffffff3d,0 0 0 70px #ffffff30;background:transparent;pointer-events:none}
+.cras-reference-shell .cras-welcome-banner .cras-section-label{display:block;color:#36739f;font-size:12px;font-weight:700;letter-spacing:.12em;margin-bottom:9px}
+.cras-reference-shell .cras-welcome-banner h1{font-family:'Mulish',sans-serif!important;font-size:30px!important;line-height:1.2!important;color:#204f76!important;letter-spacing:-.8px!important}
+.cras-reference-shell .cras-welcome-banner .cras-page-subtitle{font-size:15px!important;color:#476c8c!important;margin-top:9px!important;line-height:1.5}
+.cras-reference-shell .cras-welcome-banner p:last-child:not(.cras-page-subtitle){font-size:14px!important;color:#526f88!important;margin-top:6px}
+.cras-welcome-banner>div:has(h1){flex:1;min-width:0}
+.cras-welcome-banner>div:first-child:not(:has(h1)){flex-shrink:0}
+.cras-welcome-banner .cras-dashboard-agenda-action{display:inline-flex;align-items:center;justify-content:center;gap:10px;position:relative;z-index:1;min-height:48px;padding:12px 18px;border:1px solid #23669e;border-radius:12px;background:#236da7;color:#fff;font-size:14px;font-weight:600;box-shadow:0 4px 10px #18598a12;white-space:nowrap}
+.cras-welcome-banner .cras-dashboard-agenda-action:hover{background:#195884}
+.cras-welcome-banner .cras-dashboard-agenda-action>svg{width:18px;height:18px}
+.cras-welcome-banner .cras-dashboard-agenda-action>span:last-child{font-size:19px;margin-left:9px}
+#app-splash.cras-opening{padding:40px 24px 120px!important;background:radial-gradient(ellipse at 15% 15%,#dbeeff 0%,transparent 45%),radial-gradient(ellipse at 90% 80%,#e0efff 0%,transparent 45%),#f7fbff!important;color:#254f73;overflow:auto;font-family:'Instrument Sans',sans-serif;isolation:isolate}
+#app-splash.cras-opening .cras-boot-card{width:min(460px,100%);max-width:100%;position:relative;background:transparent;border:0;box-shadow:none;padding:15px 0 0;z-index:1}
+.cras-opening-brand{display:flex;flex-direction:column;align-items:center;text-align:center}
+.cras-opening-mark{display:grid;place-items:center;width:144px;height:144px;padding:11px;border:1px solid #d4e6f8;background:#ffffffdf;border-radius:35px;box-shadow:0 10px 35px #316f9f0b;margin-bottom:29px}
+.cras-opening-mark img{display:block;width:100%;height:100%;object-fit:contain}
+.cras-opening-mark img[hidden]{display:none}
+.cras-opening-eyebrow{font-size:12px;font-weight:600;letter-spacing:.08em;color:#4e7190;line-height:1.7;max-width:340px}
+.cras-opening-brand h1{font-family:'Mulish',sans-serif;font-size:45px;line-height:1.15;font-weight:800;letter-spacing:-1.5px;margin:17px 0 0;color:#254f73}
+.cras-opening-brand h1>span{color:#2e80bc}
+#app-splash.cras-opening .cras-opening-description{font-size:16px;line-height:1.7;color:#52718c;margin:18px 0 0}
+#app-splash.cras-opening .boot-state{padding:32px 18px 0}
+.cras-opening-status{display:flex;align-items:center;justify-content:space-between;gap:16px}
+#app-splash.cras-opening #splash-status{font-size:14px;color:#486c8a;line-height:1.5;text-align:left;margin:0}
+#app-splash.cras-opening #splash-pct{font-family:'Source Code Pro',monospace;font-size:12px;color:#356b96;margin:0;flex-shrink:0}
+#app-splash.cras-opening .splash-track{height:5px;background:#dceafa;margin-top:14px;border-radius:10px}
+#app-splash.cras-opening .splash-fill{background:linear-gradient(90deg,#236da7,#62afe4);border-radius:10px;transition:width .2s ease}
+#app-splash.cras-opening .boot-caption{display:block;font-size:14px;color:#58748d;line-height:1.6;margin-top:20px}
+#app-splash.cras-opening #splash-error{padding:18px;margin-top:20px;background:#fff5f2;border:1px solid #edc9bd;border-radius:12px}
+#app-splash.cras-opening #splash-error-msg{color:#903e2e;font-size:14px;line-height:1.6;margin:0 0 13px}
+#app-splash.cras-opening #splash-retry{min-height:44px;padding:10px 18px;border-radius:9px;background:#236da7;color:#fff;font-size:14px;font-weight:600}
+.cras-opening-orbit{position:fixed;width:min(900px,120vw);aspect-ratio:1;top:50%;left:50%;transform:translate(-50%,-50%);border:1px solid #c9dff044;border-radius:50%;box-shadow:0 0 0 70px #c9dff018;z-index:-1;pointer-events:none}
+.cras-opening-footer{position:fixed;bottom:27px;left:20px;right:20px;display:flex;flex-direction:column;gap:7px;align-items:center;text-align:center;color:#55738d;font-size:14px;line-height:1.5}
+.cras-opening-footer strong{color:#2a587c;font-size:14px;font-weight:600}
+@media(max-width:767px){.cras-reference-shell .cras-dashboard-layout>.cras-page-heading.cras-welcome-banner{padding:24px!important;gap:17px;min-height:0;border-radius:17px!important}.cras-reference-shell .cras-welcome-banner h1{font-size:26px!important}.cras-reference-shell .cras-welcome-banner .cras-section-label{letter-spacing:.06em}.cras-welcome-banner .cras-dashboard-agenda-action{width:100%;margin:5px 0 0;justify-content:center}}
+@media(max-width:480px){#app-splash.cras-opening{padding:24px 19px 115px!important}.cras-opening-mark{width:116px;height:116px;border-radius:29px;margin-bottom:23px}.cras-opening-brand h1{font-size:37px}.cras-opening-eyebrow{font-size:12px;max-width:280px}.cras-opening-footer{bottom:18px;font-size:14px}.cras-reference-shell .cras-welcome-banner .cras-section-label{font-size:12px}.cras-reference-shell .cras-welcome-banner h1{font-size:24px!important}}
+@media(max-height:700px){.cras-opening-mark{width:95px;height:95px;margin-bottom:17px;border-radius:25px}.cras-opening-brand h1{font-size:35px;margin-top:12px}#app-splash.cras-opening .cras-opening-description{margin-top:12px;font-size:14px}#app-splash.cras-opening .boot-state{padding-top:22px}.cras-opening-footer{position:static;margin-top:30px}#app-splash.cras-opening{flex-direction:column;justify-content:flex-start;padding-top:28px!important;padding-bottom:25px!important}.cras-opening-orbit{display:none}}
+
+/* Supplied film: preserve its full frame and never gate readiness on media. */
+#app-splash.cras-video-opening{padding:30px 24px 85px!important;background:radial-gradient(ellipse at 50% 20%,#fff 0%,#f1f8ff 55%,#e4f1ff 100%)!important;flex-direction:column;justify-content:center}
+#app-splash.cras-video-opening .cras-boot-card{width:min(860px,100%);padding:0}
+.cras-video-heading{background:transparent!important;border:0!important;text-align:center;margin-bottom:22px}
+.cras-video-heading>span{font-size:12px;letter-spacing:.12em;font-weight:600;color:#446f91;line-height:1.6}
+.cras-video-heading h1{font:750 34px/1.17 'Mulish',sans-serif;letter-spacing:-1px;color:#24577e;margin-top:10px}
+.cras-video-heading h1 br{display:none}
+.cras-video-heading h1 em{font-style:normal;color:#287db6}
+.cras-video-heading h1 em:before{content:" "}
+.cras-video-stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#fff;border-radius:24px;border:1px solid #d8e7f5;box-shadow:0 15px 50px #356d9a0a}
+#app-splash.cras-video-opening #cras-intro-video{display:block;width:100%;height:100%;max-height:none;aspect-ratio:16/9;object-fit:contain;background:#fff;mask-image:none;mask-composite:add;border-radius:0}
+#app-splash.cras-video-opening .cras-video-fallback{display:block;width:100%;height:100%;object-fit:contain}
+#app-splash.cras-video-opening :is(#cras-intro-video,.cras-video-fallback)[hidden]{display:none!important}
+#app-splash.cras-video-opening .boot-state{width:min(460px,100%);margin:0 auto;padding:22px 12px 0}
+#app-splash.cras-video-opening .boot-caption{margin-top:12px}
+#cras-skip-intro{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 22px;background:#246da5;color:#fff;border:1px solid #246da5;border-radius:10px;font-size:14px;font-weight:600;margin-top:18px;cursor:pointer}
+#cras-skip-intro:hover:not(:disabled){background:#195785}
+#cras-skip-intro:disabled{background:#e6f0fb;color:#4e718d;border-color:#d1e3f4;cursor:wait}
+#app-splash.cras-video-opening .cras-opening-footer{position:fixed;bottom:21px;left:18px;right:18px;margin:0;font-size:14px}
+@media(max-width:680px){#app-splash.cras-video-opening{padding:28px 16px 85px!important}.cras-video-heading{margin-bottom:24px}.cras-video-heading>span{font-size:12px;letter-spacing:.06em}.cras-video-heading h1{font-size:29px;line-height:1.25}.cras-video-heading h1 br{display:block}.cras-video-heading h1 em:before{content:none}.cras-video-stage{border-radius:16px}#app-splash.cras-video-opening .boot-state{padding-top:25px}.cras-video-opening .cras-opening-orbit{display:none}}
+@media(max-height:760px) and (min-width:681px){#app-splash.cras-video-opening{justify-content:flex-start;padding-top:20px!important;padding-bottom:30px!important}#app-splash.cras-video-opening .cras-boot-card{width:min(700px,100%)}.cras-video-heading{margin-bottom:14px}.cras-video-heading h1{font-size:27px}#app-splash.cras-video-opening .boot-state{padding-top:16px}#app-splash.cras-video-opening .cras-opening-footer{position:static;margin-top:20px}}
+@media(prefers-reduced-motion:reduce){#app-splash.cras-video-opening .splash-fill{transition:none}}
+
 /* The supplied CRAS mark leads the composition; the interface frames it. */
 .cras-login{grid-template-columns:1.08fr 1fr;grid-template-rows:96px 1fr 70px;column-gap:30px;background:radial-gradient(ellipse at 15% 40%,#e1efff 0%,#f1f7ff 44%,#f7faff 80%)!important}
 .cras-login:before{inset:105px 49% 93px 4%;height:auto;border:1px solid #d2e5fa;border-radius:32px;background:linear-gradient(155deg,#f8fcff 0%,#e5f2ff 100%);box-shadow:0 15px 55px #336da208}
 .cras-login .cras-brand{padding:0 5%;gap:12px}
-.cras-login .cras-brand-symbol{background:#fff;color:#216eb0;border:1px solid #cfe3f8;box-shadow:0 4px 12px #2a6fa008}
+.cras-login .cras-brand-symbol{background:transparent;color:#216eb0;border:0;box-shadow:none}
 .cras-login .cras-brand-symbol{width:60px;height:60px;flex-shrink:0;padding:3px;font-size:14px;font-weight:700}
 .cras-login .cras-brand-symbol img{display:block;width:100%;height:100%;object-fit:contain}
 .cras-login .cras-brand small{color:#496f91;font-size:12px;line-height:1.5}
 .cras-login .cras-story{padding:28px 11% 35px 15%;align-items:center;text-align:center;justify-content:center}
-.cras-login .cras-logo-art{display:block;position:relative;width:100%;max-width:430px;margin:0 0 30px;padding:20px 18px 16px;background:#fff;border:1px solid #dce9f7;border-radius:25px;box-shadow:0 12px 32px #3c76ab0b}
-.cras-logo-art:before{content:"";position:absolute;left:30%;right:30%;top:-2px;height:4px;border-radius:8px;background:linear-gradient(90deg,#2683ce 0% 25%,#e9ab28 25% 50%,#d94486 50% 75%,#409247 75%)}
+.cras-login .cras-logo-art{display:block;position:relative;width:100%;max-width:430px;margin:0 0 30px;padding:0;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.cras-logo-art:before{display:none}
 .cras-login .cras-logo-art>img{width:100%;height:auto;max-height:270px;object-fit:contain;filter:none}
-.cras-login .cras-logo-caption{margin:14px 0 0;padding-top:14px;border-top:1px solid #e6eef8;color:#486d8d;font-size:14px;letter-spacing:.04em;line-height:1.5}
+.cras-login .cras-logo-caption{margin:16px 0 0;padding-top:0;border:0;color:#486d8d;font-size:14px;letter-spacing:.04em;line-height:1.5}
 .cras-login .cras-eyebrow{justify-content:center;gap:8px;font-size:12px;letter-spacing:.1em;margin-bottom:16px;color:#386f9e}
 .cras-login .cras-story h1{font-size:clamp(30px,3vw,44px);line-height:1.17;letter-spacing:-1.6px;font-weight:750;color:#254f76}
 .cras-login .cras-story h1 em{color:#287ebc}
@@ -560,40 +624,22 @@ body{color:#253e57;background:#f1f6fc}
 @media(max-width:1000px) and (min-width:681px){.cras-login{column-gap:12px}.cras-login:before{left:2%;right:49%;border-radius:24px}.cras-login .cras-story{padding:25px 8%}.cras-login .cras-access{width:calc(100% - 25px)!important;padding:28px!important;margin:0 20px 0 0}.cras-login .cras-story h1{font-size:34px}.cras-login .cras-logo-art{padding:16px 12px}.cras-login .cras-brand small{max-width:290px}}
 @media(max-width:680px){.cras-login{grid-template-columns:1fr;grid-template-rows:90px auto 1fr auto;gap:0}.cras-login:before{inset:95px 16px auto;height:455px;border-radius:25px}.cras-login .cras-brand{padding:0 22px}.cras-login .cras-brand strong{font-size:18px}.cras-login .cras-brand small{font-size:12px;max-width:240px}.cras-login .cras-story{padding:30px 37px;grid-row:2}.cras-login .cras-logo-art{display:block;max-width:300px;margin-bottom:22px;padding:15px}.cras-login .cras-logo-art>img{max-height:175px}.cras-login .cras-logo-caption{font-size:12px;padding-top:10px;margin-top:10px}.cras-login .cras-eyebrow{font-size:12px;letter-spacing:.06em;margin-bottom:12px}.cras-login .cras-story h1{font-size:30px;letter-spacing:-1px}.cras-login .cras-story h1 br{display:none}.cras-login .cras-story>p{display:block;font-size:14px;margin-top:12px}.cras-login .cras-story-bottom{display:none}.cras-login .cras-access{grid-row:3;max-width:430px!important;width:calc(100% - 32px)!important;padding:28px 24px!important;margin:0 auto 28px;border-radius:22px}.cras-login .cras-login-footer{grid-row:4;margin:0 22px;padding:21px 0;text-align:center;line-height:1.6}.cras-login .cras-access h2{font-size:27px}}
 
-/* v182: only the requested brand placement. */
-.cras-reference-nav.cras-sidebar>div:first-child>div:has(>h1){display:none!important}
-.cras-reference-nav.cras-sidebar>div:first-child{justify-content:space-between}
-.cras-reference-shell .cras-unit-text{display:flex;flex-direction:column;gap:2px;line-height:1.25}
-.cras-reference-shell .cras-unit-text strong{font-weight:600;font-size:14px}
-.cras-reference-shell .cras-unit-text small{font-size:12px;font-weight:400}
+/* v188: startup presentation from the supplied design, isolated from app screens. */
+#app-splash.cras-start-v189{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;background:#fff!important;color:#191c20;padding:22px 32px 24px;overflow:auto;gap:22px;font-family:'DM Sans',sans-serif}
+#app-splash.cras-start-v189 .start-institution{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1150px;width:100%;margin:0 auto;flex-shrink:0;background:transparent;border:0;box-shadow:none!important}
+.start-brand{display:flex;gap:12px;align-items:center;min-width:0}.start-brand>img{width:52px;height:52px;object-fit:contain;flex-shrink:0}.start-brand strong{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#005489;line-height:1.5}.start-brand span{display:block;font-size:14px;color:#414750;line-height:1.5}.start-state{display:flex;align-items:center;gap:8px;border:1px solid #c1c7d1;border-radius:30px;padding:8px 12px;font-size:13px;color:#414750;white-space:nowrap}.start-state i{width:8px;height:8px;background:#178339;border-radius:50%}
+#app-splash.cras-start-v189 .cras-boot-card{width:100%;max-width:900px;margin:0 auto;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;background:transparent;border:0;padding:0;overflow:visible}
+.start-title{text-align:center;max-width:850px}.start-title h1{font-family:'Mulish',sans-serif;font-size:38px;line-height:1.2;letter-spacing:-.7px;font-weight:800;margin:0}.start-title h1 em{font-style:normal;color:#236da7}#app-splash.cras-start-v189 .start-title p{font-size:16px;line-height:1.5;color:#414750;margin:10px 0 4px}
+.start-film{position:relative;width:min(620px,100%);aspect-ratio:16/9;background:transparent;flex-shrink:0;margin:8px auto 0}
+#app-splash.cras-start-v189 .start-film video,.start-film>img{display:block;width:100%;height:100%;aspect-ratio:16/9;object-fit:contain;max-height:none;background:transparent;mask-image:none;border:0;border-radius:0}.start-film video[hidden]{display:none!important}
+#start-toggle{position:absolute;bottom:15px;right:18px;width:44px;min-height:44px;border-radius:50%;border:1px solid #c1c7d1;color:#005489;background:#ffffffeb;font:700 18px system-ui;cursor:pointer}
+#app-splash.cras-start-v189 .boot-state{width:min(430px,100%);padding:4px 0 0}.start-progress-label{display:flex;align-items:center;justify-content:space-between;gap:12px}#app-splash.cras-start-v189 #splash-status{margin:0;font-size:13px;text-align:left;color:#4a6078}#app-splash.cras-start-v189 #splash-pct{margin:0;font-size:13px;color:#005489;font-family:monospace}#app-splash.cras-start-v189 .splash-track{height:5px;background:#e6e8ed;margin-top:10px}#app-splash.cras-start-v189 .splash-fill{background:#236da7}#app-splash.cras-start-v189 .boot-caption{font-size:12px;color:#717881;margin-top:10px}#app-splash.cras-start-v189 #splash-error{padding:12px;border-radius:12px;background:#fff0f0;margin-top:12px}
+.start-footer{display:flex;justify-content:space-between;align-items:center;gap:18px;max-width:1150px;margin:0 auto;width:100%;font-size:13px;line-height:1.5;color:#414750;flex-shrink:0}.start-footer>span:first-child{display:flex;align-items:center;gap:10px}.start-footer img{width:34px;height:40px;object-fit:contain}
+@media(max-width:680px){#app-splash.cras-start-v189{padding:20px 18px;gap:22px}.start-title h1{font-size:28px}.start-brand strong{font-size:11px}.start-brand span{font-size:12px}.start-brand>img{width:44px;height:44px}.start-state{display:none}.start-footer{flex-direction:column;text-align:center;font-size:12px;gap:8px}.start-film{margin:16px auto}.start-title h1 em{display:block}#app-splash.cras-start-v189 .start-title p{font-size:14px}}
+@media(max-height:700px) and (min-width:681px){#app-splash.cras-start-v189{gap:12px;padding:16px 28px}.start-title h1{font-size:30px}.start-film{width:min(440px,100%)}.start-footer{font-size:12px}}
 
-/* v183: enlarge only the sidebar logo, using the space released by the removed text. */
-.cras-reference-nav.cras-sidebar:not(.w-16)>div:first-child{padding:8px 14px!important}
-.cras-reference-nav.cras-sidebar:not(.w-16)>div:first-child>div:first-child{width:auto!important;max-width:none!important;height:77px!important;padding:0!important;flex:1 1 0;min-width:0}
-.cras-reference-nav.cras-sidebar:not(.w-16)>div:first-child img.cras-logo-top{width:auto!important;height:77px!important;max-height:77px!important;max-width:100%!important;object-fit:contain}
-
-/* v184: transparent brand icons and a more welcoming dashboard greeting. */
-.cras-login .cras-brand{gap:10px}
-.cras-login .cras-brand-symbol{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;width:70px;height:70px}
-.cras-login .cras-brand-symbol img{filter:none}
-.cras-reference-shell .cras-unit{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0;color:#244f78;gap:10px}
-.cras-reference-shell .cras-unit-icon{display:block;width:52px;height:52px;object-fit:contain;background:transparent;flex-shrink:0}
-.cras-reference-shell .cras-unit-text strong{font-size:17px;line-height:1.3}
-.cras-reference-shell .cras-unit-text small{font-size:14px;line-height:1.4}
-.cras-reference-shell .cras-dashboard-layout>.cras-page-heading{background:linear-gradient(110deg,#eff7ff 0%,#f8fbff 57%,#e7f2ff 100%);border-color:#cbdff2;border-left:4px solid #4c8abe;gap:24px;position:relative}
-.cras-welcome-art{position:relative;width:138px;height:108px;flex:0 0 138px;display:grid;place-items:center;isolation:isolate}
-.cras-welcome-art:before{content:"";position:absolute;width:104px;height:104px;border:1px solid #bedbf4;border-radius:50%;background:#ffffff85;z-index:-1;box-shadow:0 0 0 12px #ffffff60,0 0 0 24px #ffffff30}
-.cras-welcome-art img{display:block;width:108px;height:108px;object-fit:contain;filter:drop-shadow(0 5px 7px #31699a15)}
-@media(max-width:1000px) and (min-width:768px){.cras-welcome-art{width:94px;flex-basis:94px}.cras-welcome-art img{width:90px;height:90px}.cras-reference-shell .cras-dashboard-layout>.cras-page-heading{gap:16px}}
-@media(max-width:767px){.cras-welcome-art{position:relative;right:auto;top:auto;width:100%;height:65px;opacity:1;flex-basis:100%}.cras-welcome-art img{width:65px;height:65px}.cras-welcome-art:before{width:58px;height:58px;box-shadow:0 0 0 7px #ffffff60}.cras-reference-shell .cras-dashboard-layout>.cras-page-heading>div:first-child{padding-right:0}.cras-reference-shell .cras-dashboard-layout>.cras-page-heading{gap:18px}}
-@media(max-width:680px){.cras-login .cras-brand-symbol{width:62px;height:62px}.cras-login .cras-brand{gap:8px}}
-
-/* v185: use the exact welcome-card artwork supplied by the user. */
-.cras-reference-shell .cras-dashboard-layout>.cras-page-heading{background:transparent url('/sistema/quadro-ola-referencia.png') center/100% 100% no-repeat;border:0!important;border-radius:0;box-shadow:none;min-height:150px;padding:24px 30px 30px 75px!important;gap:20px}
-.cras-reference-shell .cras-dashboard-layout>.cras-page-heading:after{display:none}
-.cras-welcome-art{display:none!important}
-.cras-reference-shell .cras-dashboard-layout>.cras-page-heading h1{color:#103b69!important}
-.cras-reference-shell .cras-dashboard-layout>.cras-page-heading p{color:#244f75!important}
-@media(max-width:767px){.cras-reference-shell .cras-dashboard-layout>.cras-page-heading{padding:25px 23px 30px 46px!important;min-height:215px}.cras-dashboard-agenda-action{background:#195fa1}}
-
-
+/* v189: uninterrupted white startup surface matching the supplied reference. */
+#app-splash.cras-start-v189{background:#fff!important;background-image:none!important}
+#app-splash.cras-start-v189 :is(.start-institution,.cras-boot-card,.start-title,.boot-state,.start-footer){background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important}
+#app-splash.cras-start-v189 .start-film{background:#fff!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:hidden;isolation:isolate}
+#app-splash.cras-start-v189 .start-film :is(video,img){background:transparent!important;border:0!important;border-radius:0!important;filter:brightness(1.08) contrast(1.04);-webkit-mask-image:linear-gradient(to right,transparent,#000 32px,#000 calc(100% - 32px),transparent),linear-gradient(to bottom,transparent,#000 24px,#000 calc(100% - 24px),transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 32px,#000 calc(100% - 32px),transparent),linear-gradient(to bottom,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-composite:intersect}

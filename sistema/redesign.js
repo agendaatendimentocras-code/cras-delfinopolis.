@@ -97,7 +97,7 @@
     if (!bar) {
       bar = document.createElement('div');
       bar.className = 'cras-desktop-bar';
-      bar.innerHTML = `<div class="cras-breadcrumb">Espaço de trabalho <span>/</span> <strong></strong></div><div class="cras-bar-right"><span class="cras-unit"><img class="cras-unit-icon" src="/sistema/icone-cras-familia.png" alt="" width="52" height="52"><span class="cras-unit-text"><strong>CRAS Delfinópolis</strong><small>Sistema de Atendimento</small></span></span><time></time></div>`;
+      bar.innerHTML = `<div class="cras-breadcrumb">Espaço de trabalho <span>/</span> <strong></strong></div><div class="cras-bar-right"><span class="cras-unit">${home} CRAS Delfinópolis</span><time></time></div>`;
       main.prepend(bar);
       bar.querySelector('time').textContent = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date());
     }
@@ -319,23 +319,16 @@
         if (text.includes('Presença')) card.classList.add('cras-presence-card');
       });
       const heading = content.querySelector('.cras-page-heading');
-      if (heading && !heading.querySelector('.cras-welcome-art')) {
-        const art = document.createElement('div');
-        art.className = 'cras-welcome-art';
-        art.setAttribute('aria-hidden', 'true');
-        const image = document.createElement('img');
-        image.src = '/sistema/icone-cras-familia.png';
-        image.alt = '';
-        image.width = 108;
-        image.height = 108;
-        art.append(image);
-        heading.append(art);
+      if (heading) {
+        heading.classList.add('cras-welcome-banner');
+        const label = heading.querySelector('.cras-section-label');
+        if (label && label.textContent !== 'SEU ESPAÇO DE CUIDADO') label.textContent = 'SEU ESPAÇO DE CUIDADO';
       }
       if (heading && !heading.querySelector('.cras-dashboard-agenda-action')) {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'cras-dashboard-agenda-action';
-        button.textContent = 'Abrir agenda';
+        button.innerHTML = `${calendar}<span>Abrir agenda</span><span aria-hidden="true">↗</span>`;
         button.addEventListener('click', () => openSection(sidebar, '/agenda'));
         heading.append(button);
       }
