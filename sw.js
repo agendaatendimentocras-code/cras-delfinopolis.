@@ -9,7 +9,7 @@
 // notificações (push + clique na notificação).
 // ============================================================
 
-const CACHE_NAME = 'cras-v2-v189';
+const CACHE_NAME = 'cras-v2-v190';
 
 // ============================================================
 // INSTALL — ativar imediatamente, sem pré-cachear nada

@@ -97,7 +97,7 @@
     if (!bar) {
       bar = document.createElement('div');
       bar.className = 'cras-desktop-bar';
-      bar.innerHTML = `<div class="cras-breadcrumb">Espaço de trabalho <span>/</span> <strong></strong></div><div class="cras-bar-right"><span class="cras-unit">${home} CRAS Delfinópolis</span><time></time></div>`;
+      bar.innerHTML = `<div class="cras-breadcrumb">Espaço de trabalho <span>/</span> <strong></strong></div><div class="cras-bar-right"><span class="cras-unit"><img class="cras-unit-icon" src="/sistema/icone-cras-familia.png" alt="" width="52" height="52"><span class="cras-unit-text"><strong>CRAS Delfinópolis</strong><small>Sistema de Atendimento</small></span></span><time></time></div>`;
       main.prepend(bar);
       bar.querySelector('time').textContent = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date());
     }
