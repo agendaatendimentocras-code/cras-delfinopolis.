@@ -4,6 +4,8 @@
   const KEY = 'sb_publishable_l-COxHSUAoiOf7PMXAb3SQ_ZWZk1v1w';
   const states = new WeakMap();
   let queued = false;
+  const watchedHeaders = new WeakSet();
+  const headerResize = new ResizeObserver(() => schedule());
   function token() {
     try {
       for (let i=0;i<localStorage.length;i++) {
@@ -62,6 +64,13 @@
     } finally {clearTimeout(deadline);}
   }
   function scan() {
+    document.querySelectorAll('main.cras-workspace').forEach(main => {
+      const header = main.querySelector('header');
+      if (header && !watchedHeaders.has(header)) { watchedHeaders.add(header); headerResize.observe(header); }
+      const offset = header && getComputedStyle(header).position === 'sticky' ? header.getBoundingClientRect().height : 0;
+      const value = offset + 'px';
+      if (main.style.getPropertyValue('--cras-agenda-sticky-top') !== value) main.style.setProperty('--cras-agenda-sticky-top', value);
+    });
     document.querySelectorAll('[role="dialog"]').forEach(dialog=>{
       const heading=dialog.querySelector('h2');
       if(heading?.textContent.trim()!=='Remarcar Atendimento')return;
@@ -78,6 +87,7 @@
         const list=node('div',undefined,'cras-reschedule-rows');list.setAttribute('role','status');list.setAttribute('aria-live','polite');
         panel.append(title,count,list);columns.append(panel);
         state={input,panel,title,count,list,date:null,generation:0,abort:null};states.set(dialog,state);
+        window.CRASAgendaDates?.validate(input);
         const changed=()=>load(state);input.addEventListener('input',changed);input.addEventListener('change',changed);
       }
       load(state);

@@ -23,14 +23,14 @@ html,body{margin:0}#app-splash{position:fixed;inset:0;z-index:99999;background:#
 @media(max-height:620px){#app-splash .cras-boot-card{will-change:opacity;width:min(510px,100%)}#app-splash video{max-height:60vh}#app-splash .boot-state{padding-bottom:12px}}
 @media(prefers-reduced-motion:reduce){.splash-fill{transition:none}}
 </style>
-    <script type="module" crossorigin src="/assets/index.js?v=v191"></script>
+    <script type="module" crossorigin src="/assets/index.js?v=v193"></script>
     <link rel="modulepreload" crossorigin href="/assets/vendor.js">
     <link rel="modulepreload" crossorigin href="/assets/supabase.js">
-    <link rel="stylesheet" crossorigin href="/assets/index.css?v=v191">
-  <link rel="stylesheet" href="/sistema/redesign.css?v=v191"></head>
+    <link rel="stylesheet" crossorigin href="/assets/index.css?v=v193">
+  <link rel="stylesheet" href="/sistema/redesign.css?v=v193"></head>
   <body>
     <!-- Abertura única v178: animação oficial adaptada, sem espera mínima. -->
-    <div id="app-splash" class="cras-start-v191" role="status" aria-live="polite">
+    <div id="app-splash" class="cras-start-v193" role="status" aria-live="polite">
       <header class="start-institution"><div class="start-brand"><img src="/logo-cras-oficial.png" alt="Logo CRAS Delfinópolis" width="52" height="52"><div><strong>CRAS Delfinópolis · Casa da Família</strong><span>Sistema de Gestão e Atendimento Social</span></div></div><span class="start-state"><i aria-hidden="true"></i><span id="start-state-label">Preparando</span></span></header>
       <div class="cras-boot-card"><div class="start-title"><h1>Cuidar de pessoas. <em>Fortalecer vínculos.</em></h1><p>Aguarde alguns instantes enquanto preparamos sua estação de atendimento.</p></div>
         <div class="start-film"><video id="cras-boot-video" autoplay muted playsinline preload="metadata" poster="/sistema/abertura-cras-poster.jpg" aria-label="Abertura enviada do CRAS Delfinópolis"><source src="/sistema/abertura-cras.mp4" type="video/mp4"></video></div>
@@ -39,7 +39,7 @@ html,body{margin:0}#app-splash{position:fixed;inset:0;z-index:99999;background:#
       <footer class="start-footer"><span><img src="/brasao-delfinopolis.png" alt="Brasão de Delfinópolis" width="34" height="40">Prefeitura Municipal de Delfinópolis · Minas Gerais</span><span>Secretaria Municipal de Assistência Social</span></footer>
     </div>
     <div id="root"></div>
-    <script src="/assets/boot-v190.js?v=v191"></script>
+    <script src="/assets/boot-v190.js?v=v193"></script>
 
     <!-- ===== CALENDÁRIO DO CRAS (melhoria v148) =====
          Não troca nada do sistema: só melhora os campos de data que já existem.
@@ -231,6 +231,7 @@ html,body{margin:0}#app-splash{position:fixed;inset:0;z-index:99999;background:#
         .cras-dp-day { height: 36px; font-size: 14px; }
       }
     </style>
+    <script src="/sistema/agenda-date-rules.js?v=v193"></script>
     <script>
       /* Calendário próprio do CRAS — aprimora os campos de data já existentes. */
       (function () {
@@ -410,9 +411,9 @@ html,body{margin:0}#app-splash{position:fixed;inset:0;z-index:99999;background:#
           html += '<button type="button" class="cras-dp-nav" data-nav="1" aria-label="Próximo mês" style="flex:0 0 26px;width:26px;height:32px;padding:0;font-size:16px;line-height:1">›</button>';
           html += '</div>';
           html += '<div class="cras-dp-grid">';
-          for (var w = 0; w < 7; w++) html += '<div class="cras-dp-wd" style="padding:2px 0 4px;margin:0;text-align:center;font-size:10px;font-weight:700;color:#9ca3af">' + DIAS[w] + '</div>';
+          for (var w = 0; w < 7; w++) html += '<div class="cras-dp-wd" style="padding:2px 0 4px;margin:0;text-align:center;font-size:10px;font-weight:700;color:#9ca3af">' + (window.CRASAgendaDates?.isRemarcar(inp) ? ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][w] : DIAS[w]) + '</div>';
           var primeiro = new Date(refAno, refMes, 1);
-          var inicio = (primeiro.getDay() + 6) % 7; /* começa na segunda */
+          var inicio = window.CRASAgendaDates?.isRemarcar(inp) ? primeiro.getDay() : (primeiro.getDay() + 6) % 7; /* Remarcar acompanha a Agenda: domingo a sábado. */
           var base = new Date(refAno, refMes, 1 - inicio);
           var hj = hojeIso();
           for (var i = 0; i < 42; i++) {
@@ -437,9 +438,15 @@ html,body{margin:0}#app-splash{position:fixed;inset:0;z-index:99999;background:#
             if (!vagasCfg) carregarVagas();
             marcarVagas(inp);
           }
+          if (window.CRASAgendaDates?.isRemarcar(inp)) {
+            var legenda=pop.querySelector('.cras-dp-legenda');
+            if(legenda)legenda.textContent='Aberto / Fechado';
+            window.CRASAgendaDates.decorate(pop,inp);
+          }
         }
         function escolher(inp, k) {
           var min = limite(inp, 'min'), max = limite(inp, 'max');
+          if (window.CRASAgendaDates?.isRemarcar(inp) && ((min && k < min) || (max && k > max))) return;
           if (min && k < min) k = min;
           if (max && k > max) k = max;
           aplicarData(inp, k);
@@ -462,6 +469,7 @@ html,body{margin:0}#app-splash{position:fixed;inset:0;z-index:99999;background:#
               return;
             }
             if (dia && wrapAtual) {
+              if (dia.disabled) return;
               if (dia.classList.contains('is-out')) {
                 var dd = parseIso(dia.getAttribute('data-dia'));
                 refAno = dd.getFullYear();
@@ -472,7 +480,7 @@ html,body{margin:0}#app-splash{position:fixed;inset:0;z-index:99999;background:#
               escolher(wrapAtual.querySelector('input[type="date"]'), dia.getAttribute('data-dia'));
               return;
             }
-            if (hj && wrapAtual) { escolher(wrapAtual.querySelector('input[type="date"]'), hojeIso()); return; }
+            if (hj && wrapAtual && !hj.disabled) { escolher(wrapAtual.querySelector('input[type="date"]'), hojeIso()); return; }
             if (t.tagName === 'SELECT') return;
             return;
           }
@@ -489,7 +497,7 @@ html,body{margin:0}#app-splash{position:fixed;inset:0;z-index:99999;background:#
         window.addEventListener('resize', function () { if (wrapAtual) posicionar(wrapAtual); });
         window.addEventListener('scroll', function () { if (wrapAtual) posicionar(wrapAtual); }, true);
         document.addEventListener('keydown', function (ev) {
-          if ((ev.key === 'Escape' || ev.key === 'Esc') && pop) { fechar(); }
+          if ((ev.key === 'Escape' || ev.key === 'Esc') && pop) { ev.preventDefault(); ev.stopImmediatePropagation(); fechar(); }
         }, true);
 
         /* 3) mantém a aba ativa de Configurações sempre visível (rola SÓ a barra) */
@@ -1068,7 +1076,7 @@ html,body{margin:0}#app-splash{position:fixed;inset:0;z-index:99999;background:#
     modal.querySelector('#crx-savelimit').addEventListener('click', saveLimit);
     var ver = document.createElement('span');
     ver.className = 'crx-ver';
-    ver.textContent = 'Encaixe v191';
+    ver.textContent = 'Encaixe v193';
     ver.style.cssText = 'font-size:10px;color:#94a3b8;font-weight:700;margin-right:8px;letter-spacing:.3px';
     modal.querySelector('#crx-admin').appendChild(ver);
     applyProfile();
@@ -2166,6 +2174,6 @@ function Pm(a){if(!a)return"U";const e=a.trim().split(/\s+/).filter(Boolean);ret
 
 </script>
   <!-- CRAS Delfinopolis - Avisos de mensagens do Chat (v178) -->
-<script src="/assets/chat-v185.js?v=v191"></script>
-<script src="/sistema/redesign.js?v=v191"></script><script src="/sistema/agenda-assist.js?v=v191"></script></body>
+<script src="/assets/chat-v185.js?v=v193"></script>
+<script src="/sistema/redesign.js?v=v193"></script><script src="/sistema/agenda-assist.js?v=v193"></script></body>
 </html>
