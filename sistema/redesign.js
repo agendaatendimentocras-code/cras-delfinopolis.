@@ -423,7 +423,7 @@
     form.after(security);
     const footer = document.createElement('footer');
     footer.className = 'cras-login-footer';
-    footer.innerHTML = '<span>Prefeitura Municipal de Delfinópolis <span class="cras-footer-dot">•</span> Minas Gerais</span><span>Gestão social com propósito.</span>';
+    footer.innerHTML = '<span class="cras-municipal-identity"><img src="/brasao-delfinopolis.png" alt="Brasão de Delfinópolis" width="46" height="52">Prefeitura Municipal de Delfinópolis <span class="cras-footer-dot">•</span> Minas Gerais</span><span>Gestão social com propósito.</span>';
     login.append(footer);
   }
   new MutationObserver(enhance).observe(document.documentElement, { childList: true, subtree: true });

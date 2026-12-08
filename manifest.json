@@ -1,7 +1,7 @@
 {
-  "name": "CRAS Delfinópolis",
+  "name": "Sistema de Atendimento CRAS Delfinópolis",
   "short_name": "CRAS",
-  "description": "Sistema de Agendamento - CRAS Delfinópolis",
+  "description": "Sistema de Atendimento CRAS Delfinópolis",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f4f6f8",
@@ -9,13 +9,13 @@
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/cras-icon-192-v150.png",
+      "src": "/cras-icon-192-v150.png?v=v194",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/cras-icon-512-v150.png",
+      "src": "/cras-icon-512-v150.png?v=v194",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
